@@ -112,14 +112,17 @@ export async function previewScheduleItemChanges(
 }
 
 export interface BulkDisableByTeacherPayload {
+  action?: 'disable' | 'remote'
   teacherId?: number
   teacherName?: string
+  groupName?: string
   fromDate: string
   toDate: string
 }
 
 export interface BulkDisableResult {
   disabledCount: number
+  remoteCount?: number
 }
 
 export async function bulkDisableByTeacher(

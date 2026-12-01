@@ -878,6 +878,48 @@
   max-width: min(96vw, 560px);
 }
 
+.schedule-page .bulk-action-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.schedule-page .bulk-action-option {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #d7e0e9;
+  border-radius: 8px;
+  background: #fff;
+  color: #24313f;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.schedule-page .bulk-action-option.selected {
+  border-color: #4ea3d7;
+  background: #eef7fc;
+  color: #17648f;
+}
+
+.dark .schedule-page .bulk-action-option {
+  border-color: #3a424d;
+  background: #252a31;
+  color: #d5dde6;
+}
+
+.dark .schedule-page .bulk-action-option.selected {
+  border-color: #4ea3d7;
+  background: #203642;
+  color: #b7e3fa;
+}
+
+@media (max-width: 480px) {
+  .schedule-page .bulk-action-options {
+    grid-template-columns: 1fr;
+  }
+}
+
 .schedule-page .btn-danger {
   background: #c43636;
   color: #fff;

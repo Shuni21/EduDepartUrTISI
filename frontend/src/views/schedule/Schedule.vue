@@ -2828,6 +2828,7 @@ const canEdit = computed(() => {
 
 const isBulkDisabling = ref(false)
 const isBulkDisableModalVisible = ref(false)
+const bulkAction = ref<'disable' | 'remote'>('disable')
 
 const bulkFromDate = ref('')
 const bulkToDate = ref('')
@@ -2851,7 +2852,12 @@ const formatIsoDateForDisplay = (value: string): string => {
 }
 
 function openBulkDisableModal() {
-  if (scheduleType.value !== 'teachers' || !secondValue.value) return
+  if (
+      (scheduleType.value !== 'teachers' && scheduleType.value !== 'students')
+      || !secondValue.value
+  ) return
+
+  bulkAction.value = 'disable'
 
   const options = bulkWeekOptions.value
   const firstOption = options.at(0)
@@ -2860,7 +2866,7 @@ function openBulkDisableModal() {
   if (!firstOption || !lastOption) {
     void confirmDialog.alert({
       title: 'Нет будущих недель',
-      message: 'Нет недель, по которым можно отменить пары.',
+      message: 'Нет недель, по которым можно изменить пары.',
     })
     return
   }
@@ -2893,12 +2899,14 @@ function closeBulkDisableModal() {
   isBulkDisableModalVisible.value = false
 }
 
-async function confirmBulkDisable() {
-  const teacherName = secondValue.value.trim()
+async function confirmBulkAction() {
+  const targetName = secondValue.value.trim()
+  const isGroupSchedule = scheduleType.value === 'students'
   const fromDate = bulkFromDate.value
   const toDate = bulkToDate.value
+  const isRemoteAction = bulkAction.value === 'remote'
 
-  if (!teacherName) return
+  if (!targetName) return
 
   if (!fromDate || !toDate || fromDate > toDate) {
     await confirmDialog.alert({
@@ -2909,12 +2917,15 @@ async function confirmBulkDisable() {
   }
 
   const confirmed = await confirmDialog.confirm({
-    title: 'Отменить пары',
-    message:
-        `Отменить пары преподавателя «${teacherName}» ` +
-        `с ${formatIsoDateForDisplay(fromDate)} по ${formatIsoDateForDisplay(toDate)}? ` +
-        'Группы получат уведомления.',
-    confirmText: 'Отменить пары',
+    title: isRemoteAction ? 'Перевести пары дистанционно' : 'Отменить пары',
+    message: isRemoteAction
+        ? `Перевести пары ${isGroupSchedule ? 'группы' : 'преподавателя'} «${targetName}» в дистанционный формат ` +
+          `с ${formatIsoDateForDisplay(fromDate)} по ${formatIsoDateForDisplay(toDate)}? ` +
+          'Группы получат уведомления.'
+        : `Отменить пары ${isGroupSchedule ? 'группы' : 'преподавателя'} «${targetName}» ` +
+          `с ${formatIsoDateForDisplay(fromDate)} по ${formatIsoDateForDisplay(toDate)}? ` +
+          'Группы получат уведомления.',
+    confirmText: isRemoteAction ? 'Перевести дистанционно' : 'Отменить пары',
     cancelText: 'Назад',
   })
 
@@ -2924,7 +2935,10 @@ async function confirmBulkDisable() {
 
   try {
     const result = await bulkDisableByTeacher({
-      teacherName,
+      action: bulkAction.value,
+      ...(isGroupSchedule
+        ? { groupName: targetName }
+        : { teacherName: targetName }),
       fromDate,
       toDate,
     })
@@ -2933,7 +2947,11 @@ async function confirmBulkDisable() {
 
     await confirmDialog.alert({
       title: 'Готово',
-      message: result.disabledCount > 0
+      message: isRemoteAction
+        ? (result.remoteCount ?? 0) > 0
+          ? `Переведено дистанционно пар: ${result.remoteCount}. Группы уведомлены.`
+          : 'Пар для перевода в выбранном периоде не найдено.'
+        : result.disabledCount > 0
           ? `Отменено пар: ${result.disabledCount}. Группы уведомлены.`
           : 'Пар для отмены в выбранном периоде не найдено.',
     })
@@ -3007,13 +3025,13 @@ onUnmounted(() => {
         <h1 class="title">{{ pageTitle }}</h1>
 
         <button
-            v-if="scheduleType === 'teachers' && canManagePairs"
+          v-if="(scheduleType === 'teachers' || scheduleType === 'students') && canManagePairs"
             type="button"
             class="bulk-disable-btn"
             :disabled="isBulkDisabling || isLoadingSchedule"
             @click="openBulkDisableModal"
         >
-          Отменить пары...
+          Массовое действие...
         </button>
       </div>
 
@@ -3350,12 +3368,35 @@ onUnmounted(() => {
                 </button>
 
                 <h2 id="bulk-disable-title" class="modal-title">
-                  Отменить пары преподавателя
+                  Массовое действие для {{ scheduleType === 'students' ? 'группы' : 'преподавателя' }}
                 </h2>
 
                 <div class="modal-body">
                   <div class="transfer-summary">
                     <strong>{{ secondValue }}</strong>
+                  </div>
+
+                  <div class="bulk-action-options" role="group" aria-label="Действие с парами">
+                    <button
+                        type="button"
+                        class="bulk-action-option"
+                        :class="{ selected: bulkAction === 'disable' }"
+                        :aria-pressed="bulkAction === 'disable'"
+                        :disabled="isBulkDisabling"
+                        @click="bulkAction = 'disable'"
+                    >
+                      Отменить пары
+                    </button>
+                    <button
+                        type="button"
+                        class="bulk-action-option"
+                        :class="{ selected: bulkAction === 'remote' }"
+                        :aria-pressed="bulkAction === 'remote'"
+                        :disabled="isBulkDisabling"
+                        @click="bulkAction = 'remote'"
+                    >
+                      Перевести дистанционно
+                    </button>
                   </div>
 
                   <div class="edit-form">
@@ -3400,11 +3441,15 @@ onUnmounted(() => {
 
                     <button
                         type="button"
-                        class="btn btn-danger"
+                        :class="bulkAction === 'disable' ? 'btn btn-danger' : 'btn btn-primary'"
                         :disabled="isBulkDisabling"
-                        @click="confirmBulkDisable"
+                        @click="confirmBulkAction"
                     >
-                      {{ isBulkDisabling ? 'Отмена...' : 'Отменить пары' }}
+                      {{ isBulkDisabling
+                          ? 'Выполняется...'
+                          : bulkAction === 'disable'
+                              ? 'Отменить пары'
+                              : 'Перевести дистанционно' }}
                     </button>
                   </div>
                 </div>

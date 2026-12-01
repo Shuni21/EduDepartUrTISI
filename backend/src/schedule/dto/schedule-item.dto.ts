@@ -1,6 +1,7 @@
 import {
     IsDateString,
     IsInt,
+    IsIn,
     IsNotEmpty,
     IsOptional,
     IsString,
@@ -172,12 +173,20 @@ export interface ScheduleItemPreviewResultDto {
 
 export class BulkDisableByTeacherDto {
     @IsOptional()
+    @IsIn(['disable', 'remote'])
+    action?: 'disable' | 'remote';
+
+    @IsOptional()
     @IsInt()
     teacherId?: number;
 
     @IsOptional()
     @IsString()
     teacherName?: string;
+
+    @IsOptional()
+    @IsString()
+    groupName?: string;
 
     @IsDateString()
     fromDate!: string;
@@ -188,4 +197,5 @@ export class BulkDisableByTeacherDto {
 
 export interface BulkDisableResultDto {
     disabledCount: number;
+    remoteCount?: number;
 }

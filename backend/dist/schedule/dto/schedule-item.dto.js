@@ -225,12 +225,19 @@ __decorate([
     __metadata("design:type", Object)
 ], ScheduleItemPreviewDto.prototype, "subgroup", void 0);
 class BulkDisableByTeacherDto {
+    action;
     teacherId;
     teacherName;
+    groupName;
     fromDate;
     toDate;
 }
 exports.BulkDisableByTeacherDto = BulkDisableByTeacherDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(['disable', 'remote']),
+    __metadata("design:type", String)
+], BulkDisableByTeacherDto.prototype, "action", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsInt)(),
@@ -241,6 +248,11 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], BulkDisableByTeacherDto.prototype, "teacherName", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], BulkDisableByTeacherDto.prototype, "groupName", void 0);
 __decorate([
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", String)

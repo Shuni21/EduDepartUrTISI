@@ -51,11 +51,14 @@ export interface ScheduleItemPreviewResultDto {
     recommendations: ScheduleTransferRecommendationDto[];
 }
 export declare class BulkDisableByTeacherDto {
+    action?: 'disable' | 'remote';
     teacherId?: number;
     teacherName?: string;
+    groupName?: string;
     fromDate: string;
     toDate: string;
 }
 export interface BulkDisableResultDto {
     disabledCount: number;
+    remoteCount?: number;
 }

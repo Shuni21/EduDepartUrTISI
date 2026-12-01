@@ -1206,8 +1206,12 @@ export class ScheduleAdminService {
     }
 
     async disableItemsByTeacher(dto: BulkDisableByTeacherDto): Promise<BulkDisableResultDto> {
-        if (!dto.teacherId && !dto.teacherName?.trim()) {
-            throw new BadRequestException('Укажите teacherId или teacherName');
+        const groupName = dto.groupName?.trim();
+
+        if (!dto.teacherId && !dto.teacherName?.trim() && !groupName) {
+            throw new BadRequestException(
+                'Укажите teacherId, teacherName или groupName',
+            );
         }
 
         const fromDate = this.toDate(dto.fromDate);
@@ -1240,7 +1244,11 @@ export class ScheduleAdminService {
                 { fromWeekStart, toWeekStart },
             );
 
-        if (dto.teacherId) {
+        if (groupName) {
+            qb.andWhere('UPPER(TRIM(group.name)) = UPPER(:groupName)', {
+                groupName,
+            });
+        } else if (dto.teacherId) {
             qb.andWhere('item.teacherId = :teacherId', {
                 teacherId: dto.teacherId,
             });
@@ -1300,12 +1308,71 @@ export class ScheduleAdminService {
         const toDisable = [...allTargets.values()];
         const targets = this.scheduleNotifier.getTargetsForItems(toDisable);
 
+        if (dto.action === 'remote') {
+            if (toDisable.length === 0) {
+                return { disabledCount: 0, remoteCount: 0 };
+            }
+
+            const distanceRoom = await this.roomResolver.resolve('дист. форм. об.');
+
+            if (!distanceRoom?.isOnline) {
+                throw new BadRequestException(
+                    'Не удалось определить дистанционную аудиторию',
+                );
+            }
+
+            const previousItems = new Map(
+                toDisable.map((item) => [
+                    item.id,
+                    this.notificationsService.createScheduleItemSnapshot(item),
+                ]),
+            );
+
+            for (const item of toDisable) {
+                item.room = distanceRoom;
+                item.roomId = distanceRoom.id;
+                await this.itemsRepository.save(item);
+            }
+
+            this.scheduleNotifier.notifyScheduleChanged('item-updated', targets);
+
+            for (const item of toDisable) {
+                const updatedItem = await this.loadItemWithRelations(item.id);
+                const previousItem = previousItems.get(item.id);
+
+                if (previousItem) {
+                    await this.notificationsService.notifyScheduleItemChanged(
+                        'updated',
+                        updatedItem,
+                        previousItem,
+                    );
+                }
+            }
+
+            return { disabledCount: 0, remoteCount: toDisable.length };
+        }
+
         for (const item of toDisable) {
             item.isDisabled = true;
             await this.itemsRepository.save(item);
         }
 
         this.scheduleNotifier.notifyScheduleChanged('item-disabled', targets);
+
+        if (groupName) {
+            const fullItems = await Promise.all(
+                toDisable.map((item) => this.loadItemWithRelations(item.id)),
+            );
+
+            for (const item of fullItems) {
+                await this.notificationsService.notifyScheduleItemChanged(
+                    'disabled',
+                    item,
+                );
+            }
+
+            return { disabledCount: toDisable.length };
+        }
 
         const teacherName =
             dto.teacherName?.trim()
