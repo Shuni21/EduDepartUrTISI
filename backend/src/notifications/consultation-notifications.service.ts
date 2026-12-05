@@ -10,6 +10,7 @@ import { ConsultationNotificationPreferencesService } from './consultation-notif
 import { Notification, NotificationType } from './notification.entity';
 import { NotificationsGateway } from './notifications.gateway';
 import { PushNotificationsService } from './push-notifications.service';
+import { DAY_LABELS_FULL as CONSULTATION_DAY_LABELS } from '../common/constants/schedule.constants';
 
 type ConsultationNotificationAction = 'created' | 'updated' | 'deleted';
 
@@ -28,16 +29,6 @@ export type ConsultationNotificationSnapshot = {
     weekStart: string;
     room: string | null;
     comment: string | null;
-};
-
-const CONSULTATION_DAY_LABELS: Record<number, string> = {
-    1: 'понедельник',
-    2: 'вторник',
-    3: 'среда',
-    4: 'четверг',
-    5: 'пятница',
-    6: 'суббота',
-    7: 'воскресенье',
 };
 
 @Injectable()

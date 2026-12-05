@@ -5,6 +5,7 @@ import {
     normalizeTime,
     normalizeWeekStart,
 } from './schedule-slot.utils';
+import { DAY_LABELS } from '../../common/constants/schedule.constants';
 
 export interface ScheduleLessonSlot {
     groupName: string;
@@ -28,16 +29,6 @@ export interface ScheduleConflict {
     lessonA: ScheduleLessonSlot;
     lessonB: ScheduleLessonSlot;
 }
-
-const DAY_LABELS: Record<number, string> = {
-    1: 'ПН',
-    2: 'ВТ',
-    3: 'СР',
-    4: 'ЧТ',
-    5: 'ПТ',
-    6: 'СБ',
-    7: 'ВС',
-};
 
 function slotKey(lesson: ScheduleLessonSlot): string {
     const subgroup = lesson.subgroup ?? 'all';

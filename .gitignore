@@ -1,17 +1,25 @@
 # Dependencies
 node_modules/
-# Default ignored files
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# Local uploads / user data
+backend/storage/
+
+# Editor / IDE
+.idea/
 /shelf/
 /workspace.xml
-# Ignored default folder with query files
 /queries/
-# Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
-# Editor-based HTTP Client requests
 /httpRequests/
 
-./idea
 # Env
 .env
 .env.*

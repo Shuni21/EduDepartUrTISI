@@ -25,6 +25,7 @@ import { mapItemToLessonSlot } from './schedule-item.mapper';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ScheduleNotifierService } from './schedule-notifier.service';
 import type { ScheduleTarget } from './schedule.gateway';
+import { DAY_LABELS } from '../common/constants/schedule.constants';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
@@ -36,15 +37,6 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 
 const ALLOWED_EXTENSIONS = new Set(['.xlsx', '.xls', '.csv']);
-const DAY_LABELS: Record<number, string> = {
-    1: 'ПН',
-    2: 'ВТ',
-    3: 'СР',
-    4: 'ЧТ',
-    5: 'ПТ',
-    6: 'СБ',
-    7: 'ВС',
-};
 
 function isConflictWarning(warning: string): boolean {
     return warning.startsWith('Конфликт аудитории между группами:')

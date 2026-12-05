@@ -14,7 +14,6 @@ import { Throttle } from '@nestjs/throttler';
 import { Request } from 'express';
 
 import { AuthService } from './auth.service';
-import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { RefreshTokenGuard } from './guards/refresh-token.guard';
@@ -42,11 +41,6 @@ function getClientIp(req: Request): string {
 @Controller('auth')
 export class AuthController {
     constructor(private readonly authService: AuthService) {}
-
-    @Post('register')
-    register(@Body() dto: RegisterDto) {
-        return this.authService.register(dto);
-    }
 
     // 5 попыток логина в минуту с одного IP
     @Post('login')

@@ -6,7 +6,7 @@ export class ChangePasswordDto {
     currentPassword!: string;
 
     @IsString()
-    @MinLength(3, { message: 'Новый пароль должен быть не менее 3 символов' })
+    @MinLength(8, { message: 'Новый пароль должен быть не менее 8 символов' })
     newPassword!: string;
 
     @IsOptional()

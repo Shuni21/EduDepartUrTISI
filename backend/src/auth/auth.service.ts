@@ -1,13 +1,12 @@
 import {
     Injectable,
     UnauthorizedException,
-    ConflictException,
     ForbiddenException,
     BadRequestException,
     NotFoundException,
 } from '@nestjs/common';
 
-import { JwtService } from '@nestjs/jwt';
+import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 
 import { InjectRepository } from '@nestjs/typeorm';
@@ -17,7 +16,6 @@ import * as bcrypt from 'bcrypt';
 
 import { UsersService } from '../users/users.service';
 
-import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 
 import { RefreshToken } from './entities/refresh-token.entity';
@@ -92,37 +90,6 @@ export class AuthService {
 
         private readonly sessionsNotifier: SessionsNotifierService,
     ) {}
-
-    async register(dto: RegisterDto) {
-        const existingUser = await this.usersService.findByLogin(dto.login);
-
-        if (existingUser) {
-            throw new ConflictException(
-                'Пользователь уже существует',
-            );
-        }
-
-        const passwordHash = await bcrypt.hash(
-            dto.password,
-            10,
-        );
-
-        const user = await this.usersService.create({
-            login: dto.login,
-            passwordHash,
-        });
-
-        const userWithDetails =
-            await this.usersService.findByIdWithDetails(
-                user.id,
-            );
-
-        if (!userWithDetails) {
-            throw new UnauthorizedException();
-        }
-
-        return this.generateTokens(userWithDetails);
-    }
 
     async login(dto: LoginDto, ip: string) {
         this.assertLoginNotBlocked(dto.login, ip);
@@ -417,7 +384,9 @@ export class AuthService {
                         this.configService.getOrThrow<string>(
                             'JWT_REFRESH_SECRET',
                         ),
-                    expiresIn: '30d',
+                    expiresIn: (this.configService.get<string>(
+                        'JWT_REFRESH_EXPIRES_IN',
+                    ) ?? '30d') as JwtSignOptions['expiresIn'],
                 },
             );
 
@@ -448,7 +417,9 @@ export class AuthService {
                         this.configService.getOrThrow<string>(
                             'JWT_ACCESS_SECRET',
                         ),
-                    expiresIn: '15m',
+                    expiresIn: (this.configService.get<string>(
+                        'JWT_ACCESS_EXPIRES_IN',
+                    ) ?? '15m') as JwtSignOptions['expiresIn'],
                 },
             );
 

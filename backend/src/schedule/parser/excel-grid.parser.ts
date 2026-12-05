@@ -8,6 +8,11 @@ import {
     splitRoomForSubgroups,
 } from './lesson-cell.parser';
 import type { ScheduleLessonSlot } from './schedule-conflict.validator';
+import {
+    DAY_LABELS,
+    SATURDAY_PAIR_TIMES,
+    WEEKDAY_PAIR_TIMES as PAIR_TIMES,
+} from '../../common/constants/schedule.constants';
 
 const DAY_NAMES: Record<string, number> = {
     ПОНЕДЕЛЬНИК: 1,
@@ -17,16 +22,6 @@ const DAY_NAMES: Record<string, number> = {
     ПЯТНИЦА: 5,
     СУББОТА: 6,
     ВОСКРЕСЕНЬЕ: 7,
-};
-
-const DAY_LABELS: Record<number, string> = {
-    1: 'ПН',
-    2: 'ВТ',
-    3: 'СР',
-    4: 'ЧТ',
-    5: 'ПТ',
-    6: 'СБ',
-    7: 'ВС',
 };
 
 const MONTHS: Record<string, number> = {
@@ -42,25 +37,6 @@ const RUSSIAN_MONTHS: Record<string, number> = {
 const RUSSIAN_WEEK_DATE_PATTERN = /^(\d{1,2})\.\s*(янв|фев|мар|апр|ма[йя]|июн|июл|авг|сен|окт|ноя|дек)\.?$/i;
 
 const BLOCK_WIDTH = 14;
-
-const PAIR_TIMES: Record<number, { startTime: string; endTime: string }> = {
-    1: { startTime: '08:30', endTime: '10:00' },
-    2: { startTime: '10:15', endTime: '11:45' },
-    3: { startTime: '12:00', endTime: '13:30' },
-    4: { startTime: '14:15', endTime: '15:45' },
-    5: { startTime: '16:00', endTime: '17:30' },
-    6: { startTime: '17:40', endTime: '19:05' },
-    7: { startTime: '19:15', endTime: '20:40' },
-};
-
-const SATURDAY_PAIR_TIMES: Record<number, { startTime: string; endTime: string }> = {
-    1: { startTime: '08:30', endTime: '10:00' },
-    2: { startTime: '10:15', endTime: '11:45' },
-    3: { startTime: '12:00', endTime: '13:30' },
-    4: { startTime: '13:45', endTime: '15:15' },
-    5: { startTime: '15:30', endTime: '17:00' },
-    6: { startTime: '17:40', endTime: '19:05' },
-};
 
 export interface ParseScheduleResult {
     groupName: string;

@@ -34,5 +34,10 @@
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/passport-jwt": "^4.0.1"
+  },
+  "overrides": {
+    "ws": "^8.23.1",
+    "minimatch": "^11.0.10",
+    "glob": "^15.0.0"
   }
 }

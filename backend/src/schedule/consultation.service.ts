@@ -11,16 +11,7 @@ import { Consultation } from './entities/consultation.entity';
 import { TeacherResolver } from './resolver/teacher.resolver';
 import { ScheduleDisplayLesson } from './schedule-display.service';
 import { normalizeWeekStart } from './parser/schedule-slot.utils';
-
-const DAY_LABELS: Record<number, string> = {
-    1: 'ПН',
-    2: 'ВТ',
-    3: 'СР',
-    4: 'ЧТ',
-    5: 'ПТ',
-    6: 'СБ',
-    7: 'ВС',
-};
+import { DAY_LABELS } from '../common/constants/schedule.constants';
 
 export interface DepartmentInfo {
     id: number;

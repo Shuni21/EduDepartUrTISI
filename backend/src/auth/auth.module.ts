@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, type JwtSignOptions } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -35,7 +35,8 @@ import { RefreshTokenStrategy } from './strategies/refresh-token.strategy';
             useFactory: (config: ConfigService) => ({
                 secret: config.get<string>('JWT_ACCESS_SECRET'),
                 signOptions: {
-                    expiresIn: '15m',
+                    expiresIn: (config.get<string>('JWT_ACCESS_EXPIRES_IN') ??
+                        '15m') as JwtSignOptions['expiresIn'],
                 },
             }),
         }),

@@ -12,6 +12,7 @@ import { RoleCode } from '../users/entities/role.entity';
 import { Notification, NotificationType } from './notification.entity';
 import { NotificationsGateway } from './notifications.gateway';
 import { PushNotificationsService } from './push-notifications.service';
+import { DAY_LABELS_FULL as DAY_LABELS } from '../common/constants/schedule.constants';
 
 type ScheduleNotificationAction = 'created' | 'updated' | 'disabled' | 'cancelled' | 'deleted';
 
@@ -34,16 +35,6 @@ type ScheduleItemNotificationSnapshot = {
 };
 
 type ScheduleMessageAudience = 'student' | 'teacher' | 'other';
-
-const DAY_LABELS: Record<number, string> = {
-    1: 'понедельник',
-    2: 'вторник',
-    3: 'среда',
-    4: 'четверг',
-    5: 'пятница',
-    6: 'суббота',
-    7: 'воскресенье',
-};
 
 const PAIR_NUMBERS: Record<string, string> = {
     '08:30': '1-я пара',

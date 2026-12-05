@@ -63,6 +63,18 @@ import {
   getRomanRoomHint,
   resolveLessonGroups,
 } from './scheduleOptions'
+import {
+  DAY_TO_NUMBER,
+  PAIR_END_TIMES,
+  days,
+  preholidayTimeSlots,
+  saturdayDay,
+  saturdayTimeSlots,
+  times,
+  weekdayDays,
+  weekdayTimeSlots,
+  type TimeSlot,
+} from '@/config/scheduleConstants'
 import type { Socket } from 'socket.io-client'
 import { connectScheduleSocket, type ScheduleSubscription } from '@/api/scheduleSocket'
 import { canManageConsultations } from '@/utils/consultationAccess'
@@ -140,69 +152,6 @@ const connectScheduleLiveUpdates = () => {
   if (scheduleSocket.connected) {
     updateScheduleSubscription()
   }
-}
-
-type TimeSlot = {
-  pairNumber: number
-  startTime: string
-  endTime: string
-  matchingStartTimes?: string[]
-}
-
-const days = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ']
-const saturdayDay = 'СБ'
-const weekdayDays = days.filter((day) => day !== saturdayDay)
-//Будний дни
-const weekdayTimeSlots: TimeSlot[] = [
-  { pairNumber: 1, startTime: '08:30', endTime: '10:00' },
-  { pairNumber: 2, startTime: '10:15', endTime: '11:45' },
-  { pairNumber: 3, startTime: '12:00', endTime: '13:30' },
-  { pairNumber: 4, startTime: '14:15', endTime: '15:45' },
-  { pairNumber: 5, startTime: '16:00', endTime: '17:30' },
-  { pairNumber: 6, startTime: '17:40', endTime: '19:05' },
-  { pairNumber: 7, startTime: '19:15', endTime: '20:40' },
-]
-
-//Суббота
-const saturdayTimeSlots: TimeSlot[] = [
-  { pairNumber: 1, startTime: '08:30', endTime: '10:00' },
-  { pairNumber: 2, startTime: '10:15', endTime: '11:45' },
-  { pairNumber: 3, startTime: '12:00', endTime: '13:30' },
-  { pairNumber: 4, startTime: '13:45', endTime: '15:15' },
-  { pairNumber: 5, startTime: '15:30', endTime: '17:00' },
-  { pairNumber: 6, startTime: '17:40', endTime: '19:05' },
-]
-
-const preholidayTimeSlots: TimeSlot[] = [
-  { pairNumber: 1, startTime: '08:30', endTime: '10:00' },
-  { pairNumber: 2, startTime: '10:15', endTime: '11:45' },
-  { pairNumber: 3, startTime: '12:00', endTime: '13:30' },
-  { pairNumber: 4, startTime: '13:45', endTime: '14:45', matchingStartTimes: ['13:45', '14:15'] },
-  { pairNumber: 5, startTime: '15:00', endTime: '16:00', matchingStartTimes: ['15:00', '16:00'] },
-]
-
-const times = weekdayTimeSlots.map((slot) => slot.startTime)
-
-const PAIR_END_TIMES: Record<string, string> = {
-  '08:30': '10:00',
-  '10:15': '11:45',
-  '12:00': '13:30',
-  '13:45': '15:15',
-  '14:15': '15:45',
-  '15:00': '16:00',
-  '15:30': '17:00',
-  '16:00': '17:30',
-  '17:40': '19:05',
-  '19:15': '20:40',
-}
-
-const DAY_TO_NUMBER: Record<string, number> = {
-  ПН: 1,
-  ВТ: 2,
-  СР: 3,
-  ЧТ: 4,
-  ПТ: 5,
-  СБ: 6,
 }
 
 const DAY_TO_OFFSET: Record<string, number> = {

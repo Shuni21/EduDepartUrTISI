@@ -34,7 +34,7 @@
     "socket.io": "^4.8.3",
     "typeorm": "^0.3.20",
     "web-push": "^3.6.7",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.10",

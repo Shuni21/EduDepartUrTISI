@@ -47,6 +47,12 @@ import { RoomResolver } from './resolver/room.resolver';
 import { TeacherResolver } from './resolver/teacher.resolver';
 import { ScheduleNotifierService } from './schedule-notifier.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import {
+    DAY_LABELS,
+    PREHOLIDAY_TIME_SLOTS as PREHOLIDAY_TRANSFER_TIME_SLOTS,
+    SATURDAY_TIME_SLOTS as SATURDAY_TRANSFER_TIME_SLOTS,
+    WEEKDAY_TIME_SLOTS as WEEKDAY_TRANSFER_TIME_SLOTS,
+} from '../common/constants/schedule.constants';
 
 const ITEM_RELATIONS = [
     'schedule',
@@ -56,42 +62,6 @@ const ITEM_RELATIONS = [
     'lessonType',
     'teacher',
     'room',
-] as const;
-
-const DAY_LABELS: Record<number, string> = {
-    1: 'ПН',
-    2: 'ВТ',
-    3: 'СР',
-    4: 'ЧТ',
-    5: 'ПТ',
-    6: 'СБ',
-};
-
-const WEEKDAY_TRANSFER_TIME_SLOTS = [
-    { startTime: '08:30', endTime: '10:00' },
-    { startTime: '10:15', endTime: '11:45' },
-    { startTime: '12:00', endTime: '13:30' },
-    { startTime: '14:15', endTime: '15:45' },
-    { startTime: '16:00', endTime: '17:30' },
-    { startTime: '17:40', endTime: '19:05' },
-    { startTime: '19:15', endTime: '20:40' },
-] as const;
-
-const SATURDAY_TRANSFER_TIME_SLOTS = [
-    { startTime: '08:30', endTime: '10:00' },
-    { startTime: '10:15', endTime: '11:45' },
-    { startTime: '12:00', endTime: '13:30' },
-    { startTime: '13:45', endTime: '15:15' },
-    { startTime: '15:30', endTime: '17:00' },
-    { startTime: '17:40', endTime: '19:05' },
-] as const;
-
-const PREHOLIDAY_TRANSFER_TIME_SLOTS = [
-    { startTime: '08:30', endTime: '10:00' },
-    { startTime: '10:15', endTime: '11:45' },
-    { startTime: '12:00', endTime: '13:30' },
-    { startTime: '13:45', endTime: '14:45' },
-    { startTime: '15:00', endTime: '16:00' },
 ] as const;
 
 interface ScoredTransferRecommendation extends ScheduleTransferRecommendationDto {

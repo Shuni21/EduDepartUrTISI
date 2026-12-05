@@ -9,16 +9,7 @@ import {
     normalizeWeekStart,
 } from './parser/schedule-slot.utils';
 import { formatRomanRoomLabel } from './parser/roman-room.utils';
-
-const DAY_LABELS: Record<number, string> = {
-    1: 'ПН',
-    2: 'ВТ',
-    3: 'СР',
-    4: 'ЧТ',
-    5: 'ПТ',
-    6: 'СБ',
-    7: 'ВС',
-};
+import { DAY_LABELS } from '../common/constants/schedule.constants';
 
 export function formatTeacherName(user: User): string {
     const nameInitial = user.name?.charAt(0) ?? '';
