@@ -23,6 +23,7 @@ const consultation_entity_1 = require("./entities/consultation.entity");
 const schedule_entity_1 = require("./entities/schedule.entity");
 const schedule_item_entity_1 = require("./entities/schedule-item.entity");
 const schedule_preholiday_day_entity_1 = require("./entities/schedule-preholiday-day.entity");
+const schedule_holiday_entity_1 = require("./entities/schedule-holiday.entity");
 const schedule_upload_entity_1 = require("./entities/schedule-upload.entity");
 const room_entity_1 = require("./entities/room.entity");
 const lesson_type_entity_1 = require("./entities/lesson-type.entity");
@@ -36,6 +37,8 @@ const schedule_display_service_1 = require("./schedule-display.service");
 const schedule_upload_controller_1 = require("./schedule-upload.controller");
 const schedule_import_service_1 = require("./schedule-import.service");
 const schedule_preholiday_service_1 = require("./schedule-preholiday.service");
+const schedule_holiday_controller_1 = require("./schedule-holiday.controller");
+const schedule_holiday_service_1 = require("./schedule-holiday.service");
 const schedule_upload_service_1 = require("./schedule-upload.service");
 const lesson_type_resolver_1 = require("./resolver/lesson-type.resolver");
 const room_resolver_1 = require("./resolver/room.resolver");
@@ -58,6 +61,7 @@ exports.ScheduleModule = ScheduleModule = __decorate([
                 schedule_entity_1.Schedule,
                 schedule_item_entity_1.ScheduleItem,
                 schedule_preholiday_day_entity_1.SchedulePreholidayDay,
+                schedule_holiday_entity_1.ScheduleHoliday,
                 schedule_upload_entity_1.ScheduleUpload,
                 room_entity_1.Room,
                 lesson_type_entity_1.LessonType,
@@ -75,12 +79,15 @@ exports.ScheduleModule = ScheduleModule = __decorate([
             schedule_display_controller_1.ScheduleDisplayController,
             schedule_preholiday_controller_1.SchedulePreholidayDisplayController,
             schedule_preholiday_controller_1.SchedulePreholidayAdminController,
+            schedule_holiday_controller_1.ScheduleHolidayDisplayController,
+            schedule_holiday_controller_1.ScheduleHolidayAdminController,
             consultation_controller_1.ConsultationController,
         ],
         providers: [
             schedule_upload_service_1.ScheduleUploadService,
             schedule_import_service_1.ScheduleImportService,
             schedule_preholiday_service_1.SchedulePreholidayService,
+            schedule_holiday_service_1.ScheduleHolidayService,
             schedule_admin_service_1.ScheduleAdminService,
             schedule_display_service_1.ScheduleDisplayService,
             consultation_service_1.ConsultationService,

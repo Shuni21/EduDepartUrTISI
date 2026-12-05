@@ -6,26 +6,83 @@
   <component name="ChangeListManager">
     <list default="true" id="91e8ec1a-96e3-4795-8700-f4a880f9a12c" name="Changes" comment="fix">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/academic/departments.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/academic/departments.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/academic/entities/subject.entity.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/academic/entities/subject.entity.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/admin/dto/create-staff-department.dto.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/admin/dto/create-staff-department.dto.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/admin/dto/create-staff-department.dto.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/admin/dto/create-staff-department.dto.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/admin/dto/create-teacher-department.dto.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/admin/dto/create-teacher-department.dto.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/admin/dto/create-teacher-department.dto.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/admin/dto/create-teacher-department.dto.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/admin/dto/create-user.dto.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/admin/dto/create-user.dto.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/admin/dto/set-department-head.dto.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/admin/dto/set-department-head.dto.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/admin/dto/set-department-head.dto.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/admin/dto/set-department-head.dto.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/admin/dto/user-body.parser.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/admin/dto/user-body.parser.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/admin/dto/user-body.parser.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/admin/dto/user-body.parser.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/admin/roles-seed.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/admin/roles-seed.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/app.module.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/app.module.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/auth/auth.controller.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/auth/auth.controller.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/auth/auth.service.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/auth/auth.service.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/auth/auth.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/auth/auth.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/auth/strategies/access-token.strategy.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/auth/strategies/access-token.strategy.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/auth/strategies/access-token.strategy.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/auth/strategies/access-token.strategy.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/database/migrations/1795791485533-AddKpDefenseLessonType.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/database/migrations/1795791485533-AddKpDefenseLessonType.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/database/migrations/1795791485533-AddKpDefenseLessonType.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/database/migrations/1795791485533-AddKpDefenseLessonType.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/database/seeds/users.seed.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/database/seeds/users.seed.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/notifications/notifications-cleanup.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/notifications/notifications-cleanup.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/notifications/notifications.gateway.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/notifications/notifications.gateway.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/notifications/notifications.gateway.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/notifications/notifications.gateway.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/notifications/notifications.service.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/notifications/notifications.service.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/notifications/notifications.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/notifications/notifications.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/notifications/push-notifications.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/notifications/push-notifications.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/notifications/push-subscriptions.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/notifications/push-subscriptions.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/dto/schedule-item.dto.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/dto/schedule-item.dto.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/dto/schedule-item.dto.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/dto/schedule-item.dto.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/entities/lesson-type.entity.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/entities/lesson-type.entity.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/entities/lesson-type.entity.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/entities/lesson-type.entity.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/entities/lesson-type.entity.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/entities/lesson-type.entity.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/entities/room.entity.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/entities/room.entity.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/linked-lecture.utils.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/linked-lecture.utils.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/linked-lesson.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/linked-lesson.service.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/dist/schedule/parser/lesson-cell.parser.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/parser/lesson-cell.parser.d.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/dist/schedule/parser/lesson-cell.parser.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/parser/lesson-cell.parser.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/parser/lesson-cell.parser.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/parser/lesson-cell.parser.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/parser/lesson-type.utils.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/parser/lesson-type.utils.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/parser/lesson-type.utils.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/parser/lesson-type.utils.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/parser/schedule-conflict.validator.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/parser/schedule-conflict.validator.d.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/dist/schedule/parser/schedule-conflict.validator.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/parser/schedule-conflict.validator.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/parser/schedule-conflict.validator.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/parser/schedule-conflict.validator.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/parser/schedule-period.utils.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/parser/schedule-period.utils.d.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/dist/schedule/parser/schedule-period.utils.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/parser/schedule-period.utils.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/dist/schedule/resolver/lesson-type.resolver.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/resolver/lesson-type.resolver.d.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/dist/schedule/resolver/lesson-type.resolver.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/resolver/lesson-type.resolver.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/resolver/lesson-type.resolver.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/resolver/lesson-type.resolver.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-display.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-display.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/resolver/room.resolver.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/resolver/room.resolver.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-admin.controller.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-admin.controller.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-admin.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-admin.controller.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-admin.service.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-admin.service.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-admin.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-admin.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-admin.service.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-admin.service.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-display.controller.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-display.controller.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-import.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-import.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-notifier.service.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-notifier.service.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-notifier.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-notifier.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-notifier.service.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-notifier.service.js.map" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-upload.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-upload.service.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule-upload.service.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule-upload.service.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule.gateway.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule.gateway.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule.gateway.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule.gateway.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule.gateway.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule.gateway.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule.module.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule.module.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/schedule/schedule.module.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/schedule/schedule.module.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/sessions/sessions.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/sessions/sessions.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/dist/sessions/sessions.types.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/sessions/sessions.types.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/dist/tsconfig.build.tsbuildinfo" beforeDir="false" afterPath="$PROJECT_DIR$/backend/dist/tsconfig.build.tsbuildinfo" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/database/migrations/1795791485533-AddKpDefenseLessonType.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/database/migrations/1795791485533-AddKpDefenseLessonType.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/schedule/parser/lesson-cell.parser.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/schedule/parser/lesson-cell.parser.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/schedule/parser/schedule-conflict.validator.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/schedule/parser/schedule-conflict.validator.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/schedule/resolver/lesson-type.resolver.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/schedule/resolver/lesson-type.resolver.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/schedule/schedule-upload.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/schedule/schedule-upload.service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/views/schedule/scheduleOptions.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/views/schedule/scheduleOptions.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/schedule/schedule-admin.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/schedule/schedule-admin.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/schedule/schedule-notifier.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/schedule/schedule-notifier.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/schedule/schedule.gateway.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/schedule/schedule.gateway.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/schedule/schedule.module.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/schedule/schedule.module.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/App.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/App.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/api/schedule.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/api/schedule.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/api/scheduleAdmin.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/api/scheduleAdmin.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/api/scheduleSocket.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/api/scheduleSocket.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/router/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/router/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/views/schedule/Schedule.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/views/schedule/Schedule.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -33,7 +90,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="277" />
+    <option name="cachedIndexableFilesCount" value="271" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -251,6 +308,7 @@
       <workItem from="1794471045063" duration="5241000" />
       <workItem from="1794803437568" duration="946000" />
       <workItem from="1794809564645" duration="3588000" />
+      <workItem from="1796459811789" duration="1607000" />
     </task>
     <task id="LOCAL-00001" summary="add separate file for temporary database">
       <option name="closed" value="true" />

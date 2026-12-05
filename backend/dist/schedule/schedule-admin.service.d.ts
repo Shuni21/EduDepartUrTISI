@@ -6,6 +6,7 @@ import { CreateScheduleItemDto, ScheduleItemPreviewDto, ScheduleItemPreviewResul
 import { Schedule } from './entities/schedule.entity';
 import { ScheduleItem } from './entities/schedule-item.entity';
 import { SchedulePreholidayDay } from './entities/schedule-preholiday-day.entity';
+import { ScheduleHoliday } from './entities/schedule-holiday.entity';
 import { ScheduleDisplayLesson } from './schedule-display.service';
 import { LinkedLessonService } from './linked-lesson.service';
 import { LessonTypeResolver } from './resolver/lesson-type.resolver';
@@ -20,13 +21,14 @@ export declare class ScheduleAdminService {
     private readonly subjectsRepository;
     private readonly subgroupsRepository;
     private readonly preholidayDaysRepository;
+    private readonly holidaysRepository;
     private readonly roomResolver;
     private readonly teacherResolver;
     private readonly lessonTypeResolver;
     private readonly scheduleNotifier;
     private readonly notificationsService;
     private readonly linkedLessonService;
-    constructor(itemsRepository: Repository<ScheduleItem>, schedulesRepository: Repository<Schedule>, groupsRepository: Repository<Group>, subjectsRepository: Repository<Subject>, subgroupsRepository: Repository<Subgroup>, preholidayDaysRepository: Repository<SchedulePreholidayDay>, roomResolver: RoomResolver, teacherResolver: TeacherResolver, lessonTypeResolver: LessonTypeResolver, scheduleNotifier: ScheduleNotifierService, notificationsService: NotificationsService, linkedLessonService: LinkedLessonService);
+    constructor(itemsRepository: Repository<ScheduleItem>, schedulesRepository: Repository<Schedule>, groupsRepository: Repository<Group>, subjectsRepository: Repository<Subject>, subgroupsRepository: Repository<Subgroup>, preholidayDaysRepository: Repository<SchedulePreholidayDay>, holidaysRepository: Repository<ScheduleHoliday>, roomResolver: RoomResolver, teacherResolver: TeacherResolver, lessonTypeResolver: LessonTypeResolver, scheduleNotifier: ScheduleNotifierService, notificationsService: NotificationsService, linkedLessonService: LinkedLessonService);
     private toDate;
     private toIsoDateString;
     private getWeekStartIso;
@@ -48,9 +50,11 @@ export declare class ScheduleAdminService {
     previewItemChanges(id: number, dto: ScheduleItemPreviewDto): Promise<ScheduleItemPreviewResultDto>;
     private parseRecommendationDate;
     private isPublicHoliday;
+    private isMonthDayInHoliday;
     private isWeekInPast;
     private getDateKey;
     private loadPreholidayDayKeys;
+    private loadHolidayDefinitions;
     private getRecommendationSlots;
     private getBaseSlotsForDay;
     private getOriginalTimeIndex;

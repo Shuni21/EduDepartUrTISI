@@ -73,3 +73,15 @@ export async function fetchPreholidayDays(): Promise<string[]> {
   const response = await api.get<string[]>('/schedules/preholiday-days')
   return response.data
 }
+
+export interface ScheduleHoliday {
+  code: string
+  endCode: string | null
+  name: string
+  isSystem: boolean
+}
+
+export async function fetchHolidays(): Promise<ScheduleHoliday[]> {
+  const response = await api.get<ScheduleHoliday[]>('/schedules/holidays')
+  return response.data
+}

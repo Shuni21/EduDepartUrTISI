@@ -1,5 +1,6 @@
 import api from '@/api/client'
 import type { DisplayScheduleItem } from '@/views/schedule/scheduleOptions'
+import type { ScheduleHoliday } from '@/api/schedule'
 import axios from 'axios'
 import { useConfirmDialogStore } from '@/stores/confirmDialog'
 
@@ -151,6 +152,42 @@ export async function updatePreholidayDay(
   const response = await api.patch<string[]>(
     '/education-department/schedules/preholiday-days',
     { date, isPreholiday },
+  )
+
+  return response.data
+}
+
+export async function createHoliday(
+  code: string,
+  name: string,
+  endCode?: string | null,
+): Promise<ScheduleHoliday[]> {
+  const response = await api.post<ScheduleHoliday[]>(
+    '/education-department/schedules/holidays',
+    { code, name, endCode: endCode ?? null },
+  )
+
+  return response.data
+}
+
+export async function updateHoliday(
+  code: string,
+  name: string,
+  endCode?: string | null,
+): Promise<ScheduleHoliday[]> {
+  const response = await api.patch<ScheduleHoliday[]>(
+    `/education-department/schedules/holidays/${encodeURIComponent(code)}`,
+    { name, endCode: endCode ?? null },
+  )
+
+  return response.data
+}
+
+export async function deleteHoliday(
+  code: string,
+): Promise<ScheduleHoliday[]> {
+  const response = await api.delete<ScheduleHoliday[]>(
+    `/education-department/schedules/holidays/${encodeURIComponent(code)}`,
   )
 
   return response.data

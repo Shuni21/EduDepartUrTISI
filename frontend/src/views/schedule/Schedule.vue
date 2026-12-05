@@ -6,10 +6,12 @@ import { useConfirmDialogStore } from '@/stores/confirmDialog'
 import { hasScheduleManageAccess } from '@/utils/educationDepartmentAccess'
 import {
   fetchGroupSchedule,
+  fetchHolidays,
   fetchPreholidayDays,
   fetchRoomSchedule,
   fetchScheduleTeachers,
   fetchTeacherSchedule,
+  type ScheduleHoliday,
 } from '@/api/schedule'
 import {
   createConsultation,
@@ -124,6 +126,9 @@ const connectScheduleLiveUpdates = () => {
     onPreholidayDaysUpdated: ({ preholidayDays }) => {
       preholidayDayKeys.value = normalizePreholidayDayKeys(preholidayDays)
     },
+    onHolidaysUpdated: ({ holidays: nextHolidays }) => {
+      holidays.value = nextHolidays
+    },
     onConnectError: () => {
       console.warn('Не удалось подключиться к live-обновлениям расписания')
     },
@@ -209,22 +214,29 @@ const DAY_TO_OFFSET: Record<string, number> = {
   СБ: 5,
 }
 
-//Праздники (отдельно их вынести)
-const PUBLIC_HOLIDAYS: Record<string, string> = {
-  '01-01': 'Новогодние каникулы',
-  '01-02': 'Новогодние каникулы',
-  '01-03': 'Новогодние каникулы',
-  '01-04': 'Новогодние каникулы',
-  '01-05': 'Новогодние каникулы',
-  '01-06': 'Новогодние каникулы',
-  '01-07': 'Рождество Христово',
-  '01-08': 'Новогодние каникулы',
-  '02-23': 'День защитника Отечества',
-  '03-08': 'Международный женский день',
-  '05-01': 'Праздник Весны и Труда',
-  '05-09': 'День Победы',
-  '06-12': 'День России',
-  '11-04': 'День народного единства',
+// Праздники загружаются из БД (исходные и добавленные администратором)
+const holidays = ref<ScheduleHoliday[]>([])
+
+const isMonthDayInHoliday = (monthDay: string, holiday: ScheduleHoliday): boolean => {
+  const start = holiday.code
+  const end = holiday.endCode
+
+  if (!end || end === start) {
+    return monthDay === start
+  }
+
+  if (start <= end) {
+    return monthDay >= start && monthDay <= end
+  }
+
+  // Диапазон переходит через новый год (например, 30.12 – 05.01).
+  return monthDay >= start || monthDay <= end
+}
+
+const getHolidayNameForMonthDay = (monthDay: string): string | null => {
+  const holiday = holidays.value.find((entry) => isMonthDayInHoliday(monthDay, entry))
+
+  return holiday?.name ?? null
 }
 
 const scheduleType = computed(() => route.params.type as ScheduleKind)
@@ -837,7 +849,7 @@ const getHolidayNameForDayInWeek = (day: string, weekKey = currentWeekKey.value)
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const dayOfMonth = String(date.getDate()).padStart(2, '0')
 
-  return PUBLIC_HOLIDAYS[`${month}-${dayOfMonth}`] ?? null
+  return getHolidayNameForMonthDay(`${month}-${dayOfMonth}`)
 }
 
 const getHolidayNameForDay = (day: string): string | null => getHolidayNameForDayInWeek(day)
@@ -885,6 +897,14 @@ const loadPreholidayDays = async () => {
     preholidayDayKeys.value = normalizePreholidayDayKeys(await fetchPreholidayDays())
   } catch {
     preholidayDayKeys.value = []
+  }
+}
+
+const loadHolidays = async () => {
+  try {
+    holidays.value = await fetchHolidays()
+  } catch {
+    holidays.value = []
   }
 }
 
@@ -2977,6 +2997,7 @@ const handleOutsideClick = () => {
 
 onMounted(() => {
   void loadPreholidayDays()
+  void loadHolidays()
   connectScheduleLiveUpdates()
   document.addEventListener('click', closeMenu as EventListener)
 

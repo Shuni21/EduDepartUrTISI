@@ -16,6 +16,7 @@ import { Consultation } from './entities/consultation.entity';
 import { Schedule } from './entities/schedule.entity';
 import { ScheduleItem } from './entities/schedule-item.entity';
 import { SchedulePreholidayDay } from './entities/schedule-preholiday-day.entity';
+import { ScheduleHoliday } from './entities/schedule-holiday.entity';
 import { ScheduleUpload } from './entities/schedule-upload.entity';
 import { Room } from './entities/room.entity';
 import { LessonType } from './entities/lesson-type.entity';
@@ -32,6 +33,11 @@ import { ScheduleDisplayService } from './schedule-display.service';
 import { ScheduleUploadController } from './schedule-upload.controller';
 import { ScheduleImportService } from './schedule-import.service';
 import { SchedulePreholidayService } from './schedule-preholiday.service';
+import {
+    ScheduleHolidayAdminController,
+    ScheduleHolidayDisplayController,
+} from './schedule-holiday.controller';
+import { ScheduleHolidayService } from './schedule-holiday.service';
 import { ScheduleUploadService } from './schedule-upload.service';
 import { LessonTypeResolver } from './resolver/lesson-type.resolver';
 import { RoomResolver } from './resolver/room.resolver';
@@ -52,6 +58,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
             Schedule,
             ScheduleItem,
             SchedulePreholidayDay,
+            ScheduleHoliday,
             ScheduleUpload,
             Room,
             LessonType,
@@ -69,12 +76,15 @@ import { NotificationsModule } from '../notifications/notifications.module';
         ScheduleDisplayController,
         SchedulePreholidayDisplayController,
         SchedulePreholidayAdminController,
+        ScheduleHolidayDisplayController,
+        ScheduleHolidayAdminController,
         ConsultationController,
     ],
     providers: [
         ScheduleUploadService,
         ScheduleImportService,
         SchedulePreholidayService,
+        ScheduleHolidayService,
         ScheduleAdminService,
         ScheduleDisplayService,
         ConsultationService,

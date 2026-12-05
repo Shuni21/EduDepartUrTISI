@@ -110,6 +110,11 @@ let ScheduleGateway = ScheduleGateway_1 = class ScheduleGateway {
             preholidayDays,
         });
     }
+    broadcastHolidaysUpdated(holidays) {
+        this.server?.emit('schedule:holidays-updated', {
+            holidays,
+        });
+    }
 };
 exports.ScheduleGateway = ScheduleGateway;
 __decorate([

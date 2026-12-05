@@ -22,6 +22,7 @@ import {
 import { Schedule } from './entities/schedule.entity';
 import { ScheduleItem } from './entities/schedule-item.entity';
 import { SchedulePreholidayDay } from './entities/schedule-preholiday-day.entity';
+import { ScheduleHoliday } from './entities/schedule-holiday.entity';
 import { ScheduleDisplayLesson } from './schedule-display.service';
 import {
     formatRoomLabel,
@@ -93,23 +94,6 @@ const PREHOLIDAY_TRANSFER_TIME_SLOTS = [
     { startTime: '15:00', endTime: '16:00' },
 ] as const;
 
-const PUBLIC_HOLIDAYS = new Set([
-    '01-01',
-    '01-02',
-    '01-03',
-    '01-04',
-    '01-05',
-    '01-06',
-    '01-07',
-    '01-08',
-    '02-23',
-    '03-08',
-    '05-01',
-    '05-09',
-    '06-12',
-    '11-04',
-]);
-
 interface ScoredTransferRecommendation extends ScheduleTransferRecommendationDto {
     score: number;
 }
@@ -129,6 +113,8 @@ export class ScheduleAdminService {
         private readonly subgroupsRepository: Repository<Subgroup>,
         @InjectRepository(SchedulePreholidayDay)
         private readonly preholidayDaysRepository: Repository<SchedulePreholidayDay>,
+        @InjectRepository(ScheduleHoliday)
+        private readonly holidaysRepository: Repository<ScheduleHoliday>,
         private readonly roomResolver: RoomResolver,
         private readonly teacherResolver: TeacherResolver,
         private readonly lessonTypeResolver: LessonTypeResolver,
@@ -539,6 +525,7 @@ export class ScheduleAdminService {
         linkedSlots: ScheduleLessonSlot[],
         existingLessons: ScheduleLessonSlot[],
         preholidayDayKeys: Set<string>,
+        holidays: ScheduleHoliday[],
         targetWeekStart: string,
     ): ScheduleTransferRecommendationDto[] {
         const recommendations: ScoredTransferRecommendation[] = [];
@@ -548,7 +535,7 @@ export class ScheduleAdminService {
             const dateKey = this.getDateKey(targetWeekStart, dayOfWeek);
             const isPreholidayDay = Boolean(dateKey && preholidayDayKeys.has(dateKey));
 
-            if (this.isPublicHoliday(targetWeekStart, dayOfWeek)) {
+            if (this.isPublicHoliday(targetWeekStart, dayOfWeek, holidays)) {
                 continue;
             }
 
@@ -682,11 +669,13 @@ export class ScheduleAdminService {
             ),
         );
         const preholidayDayKeys = await this.loadPreholidayDayKeys(targetWeekStart);
+        const holidays = await this.loadHolidayDefinitions();
         const recommendations = this.buildTransferRecommendations(
             sourceSlot,
             linkedSlots,
             existingLessons,
             preholidayDayKeys,
+            holidays,
             targetWeekStart,
         );
 
@@ -715,7 +704,11 @@ export class ScheduleAdminService {
         return date;
     }
 
-    private isPublicHoliday(weekStart: string, dayOfWeek: number): boolean {
+    private isPublicHoliday(
+        weekStart: string,
+        dayOfWeek: number,
+        holidays: ScheduleHoliday[],
+    ): boolean {
         const date = this.parseRecommendationDate(weekStart, dayOfWeek);
 
         if (!date) {
@@ -724,8 +717,30 @@ export class ScheduleAdminService {
 
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const day = String(date.getDate()).padStart(2, '0');
+        const monthDay = `${month}-${day}`;
 
-        return PUBLIC_HOLIDAYS.has(`${month}-${day}`);
+        return holidays.some((holiday) =>
+            this.isMonthDayInHoliday(monthDay, holiday),
+        );
+    }
+
+    private isMonthDayInHoliday(
+        monthDay: string,
+        holiday: ScheduleHoliday,
+    ): boolean {
+        const start = holiday.code;
+        const end = holiday.endCode;
+
+        if (!end || end === start) {
+            return monthDay === start;
+        }
+
+        if (start <= end) {
+            return monthDay >= start && monthDay <= end;
+        }
+
+        // Диапазон переходит через новый год (например, 12-30 … 01-05).
+        return monthDay >= start || monthDay <= end;
     }
 
     private isWeekInPast(weekStart: string): boolean {
@@ -786,6 +801,10 @@ export class ScheduleAdminService {
             .getMany();
 
         return new Set(days.map((day) => day.date));
+    }
+
+    private async loadHolidayDefinitions(): Promise<ScheduleHoliday[]> {
+        return this.holidaysRepository.find();
     }
 
     private getRecommendationSlots(
@@ -996,12 +1015,14 @@ export class ScheduleAdminService {
 
         const existingLessons = await this.loadActiveLessonSlots(linkedItemIds);
         const preholidayDayKeys = await this.loadPreholidayDayKeys(targetWeekStart);
+        const holidays = await this.loadHolidayDefinitions();
 
         return this.buildTransferRecommendations(
             sourceSlot,
             linkedSlots,
             existingLessons,
             preholidayDayKeys,
+            holidays,
             targetWeekStart,
         );
     }

@@ -72,6 +72,12 @@ const router = createRouter({
       meta: { title: 'Загрузка расписания' },
     },
     {
+      path: '/education-department/holidays',
+      name: 'education-department-holidays',
+      component: () => import('../views/HolidaysView.vue'),
+      meta: { title: 'Праздники' },
+    },
+    {
       path: '/notifications',
       name: 'notifications',
       component: () => import('../views/NotificationsView.vue'),

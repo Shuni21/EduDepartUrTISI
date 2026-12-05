@@ -22,6 +22,7 @@ const subgroup_entity_1 = require("../academic/entities/subgroup.entity");
 const schedule_entity_1 = require("./entities/schedule.entity");
 const schedule_item_entity_1 = require("./entities/schedule-item.entity");
 const schedule_preholiday_day_entity_1 = require("./entities/schedule-preholiday-day.entity");
+const schedule_holiday_entity_1 = require("./entities/schedule-holiday.entity");
 const schedule_item_mapper_1 = require("./schedule-item.mapper");
 const schedule_slot_utils_1 = require("./parser/schedule-slot.utils");
 const lesson_cell_parser_1 = require("./parser/lesson-cell.parser");
@@ -75,22 +76,6 @@ const PREHOLIDAY_TRANSFER_TIME_SLOTS = [
     { startTime: '13:45', endTime: '14:45' },
     { startTime: '15:00', endTime: '16:00' },
 ];
-const PUBLIC_HOLIDAYS = new Set([
-    '01-01',
-    '01-02',
-    '01-03',
-    '01-04',
-    '01-05',
-    '01-06',
-    '01-07',
-    '01-08',
-    '02-23',
-    '03-08',
-    '05-01',
-    '05-09',
-    '06-12',
-    '11-04',
-]);
 let ScheduleAdminService = class ScheduleAdminService {
     itemsRepository;
     schedulesRepository;
@@ -98,19 +83,21 @@ let ScheduleAdminService = class ScheduleAdminService {
     subjectsRepository;
     subgroupsRepository;
     preholidayDaysRepository;
+    holidaysRepository;
     roomResolver;
     teacherResolver;
     lessonTypeResolver;
     scheduleNotifier;
     notificationsService;
     linkedLessonService;
-    constructor(itemsRepository, schedulesRepository, groupsRepository, subjectsRepository, subgroupsRepository, preholidayDaysRepository, roomResolver, teacherResolver, lessonTypeResolver, scheduleNotifier, notificationsService, linkedLessonService) {
+    constructor(itemsRepository, schedulesRepository, groupsRepository, subjectsRepository, subgroupsRepository, preholidayDaysRepository, holidaysRepository, roomResolver, teacherResolver, lessonTypeResolver, scheduleNotifier, notificationsService, linkedLessonService) {
         this.itemsRepository = itemsRepository;
         this.schedulesRepository = schedulesRepository;
         this.groupsRepository = groupsRepository;
         this.subjectsRepository = subjectsRepository;
         this.subgroupsRepository = subgroupsRepository;
         this.preholidayDaysRepository = preholidayDaysRepository;
+        this.holidaysRepository = holidaysRepository;
         this.roomResolver = roomResolver;
         this.teacherResolver = teacherResolver;
         this.lessonTypeResolver = lessonTypeResolver;
@@ -396,13 +383,13 @@ let ScheduleAdminService = class ScheduleAdminService {
             && (0, schedule_slot_utils_1.normalizeWeekStart)(lesson.weekStart) === (0, schedule_slot_utils_1.normalizeWeekStart)(target.weekStart);
         return matchesTarget(conflict.lessonA) || matchesTarget(conflict.lessonB);
     }
-    buildTransferRecommendations(sourceSlot, linkedSlots, existingLessons, preholidayDayKeys, targetWeekStart) {
+    buildTransferRecommendations(sourceSlot, linkedSlots, existingLessons, preholidayDayKeys, holidays, targetWeekStart) {
         const recommendations = [];
         for (const [dayOfWeekValue, dayLabel] of Object.entries(DAY_LABELS)) {
             const dayOfWeek = Number(dayOfWeekValue);
             const dateKey = this.getDateKey(targetWeekStart, dayOfWeek);
             const isPreholidayDay = Boolean(dateKey && preholidayDayKeys.has(dateKey));
-            if (this.isPublicHoliday(targetWeekStart, dayOfWeek)) {
+            if (this.isPublicHoliday(targetWeekStart, dayOfWeek, holidays)) {
                 continue;
             }
             for (const slot of this.getRecommendationSlots(targetWeekStart, dayOfWeek, preholidayDayKeys)) {
@@ -488,7 +475,8 @@ let ScheduleAdminService = class ScheduleAdminService {
         }
         const linkedSlots = linkedItems.map((linkedItem) => this.buildLessonSlotFromFields(linkedItem, this.buildUpdateSlotFields(linkedItem, dto)));
         const preholidayDayKeys = await this.loadPreholidayDayKeys(targetWeekStart);
-        const recommendations = this.buildTransferRecommendations(sourceSlot, linkedSlots, existingLessons, preholidayDayKeys, targetWeekStart);
+        const holidays = await this.loadHolidayDefinitions();
+        const recommendations = this.buildTransferRecommendations(sourceSlot, linkedSlots, existingLessons, preholidayDayKeys, holidays, targetWeekStart);
         return {
             conflicts: uniqueConflicts,
             recommendations,
@@ -508,14 +496,26 @@ let ScheduleAdminService = class ScheduleAdminService {
         date.setHours(0, 0, 0, 0);
         return date;
     }
-    isPublicHoliday(weekStart, dayOfWeek) {
+    isPublicHoliday(weekStart, dayOfWeek, holidays) {
         const date = this.parseRecommendationDate(weekStart, dayOfWeek);
         if (!date) {
             return false;
         }
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const day = String(date.getDate()).padStart(2, '0');
-        return PUBLIC_HOLIDAYS.has(`${month}-${day}`);
+        const monthDay = `${month}-${day}`;
+        return holidays.some((holiday) => this.isMonthDayInHoliday(monthDay, holiday));
+    }
+    isMonthDayInHoliday(monthDay, holiday) {
+        const start = holiday.code;
+        const end = holiday.endCode;
+        if (!end || end === start) {
+            return monthDay === start;
+        }
+        if (start <= end) {
+            return monthDay >= start && monthDay <= end;
+        }
+        return monthDay >= start || monthDay <= end;
     }
     isWeekInPast(weekStart) {
         const normalizedWeekStart = (0, schedule_slot_utils_1.normalizeWeekStart)(this.toDate(weekStart));
@@ -560,6 +560,9 @@ let ScheduleAdminService = class ScheduleAdminService {
             .andWhere('preholiday.date <= :to', { to: toIso(weekEndDate) })
             .getMany();
         return new Set(days.map((day) => day.date));
+    }
+    async loadHolidayDefinitions() {
+        return this.holidaysRepository.find();
     }
     getRecommendationSlots(weekStart, dayOfWeek, preholidayDayKeys) {
         const dateKey = this.getDateKey(weekStart, dayOfWeek);
@@ -712,7 +715,8 @@ let ScheduleAdminService = class ScheduleAdminService {
         }
         const existingLessons = await this.loadActiveLessonSlots(linkedItemIds);
         const preholidayDayKeys = await this.loadPreholidayDayKeys(targetWeekStart);
-        return this.buildTransferRecommendations(sourceSlot, linkedSlots, existingLessons, preholidayDayKeys, targetWeekStart);
+        const holidays = await this.loadHolidayDefinitions();
+        return this.buildTransferRecommendations(sourceSlot, linkedSlots, existingLessons, preholidayDayKeys, holidays, targetWeekStart);
     }
     async getLinkedGroupNames(id) {
         const item = await this.loadItemWithRelations(id);
@@ -967,7 +971,9 @@ exports.ScheduleAdminService = ScheduleAdminService = __decorate([
     __param(3, (0, typeorm_1.InjectRepository)(subject_entity_1.Subject)),
     __param(4, (0, typeorm_1.InjectRepository)(subgroup_entity_1.Subgroup)),
     __param(5, (0, typeorm_1.InjectRepository)(schedule_preholiday_day_entity_1.SchedulePreholidayDay)),
+    __param(6, (0, typeorm_1.InjectRepository)(schedule_holiday_entity_1.ScheduleHoliday)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,

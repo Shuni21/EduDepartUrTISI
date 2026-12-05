@@ -70,6 +70,12 @@ const goToScheduleUpload = async () => {
   await router.push({ name: 'schedule-upload' })
 }
 
+const goToHolidays = async () => {
+  isProfileOpen.value = false
+
+  await router.push({ name: 'education-department-holidays' })
+}
+
 const goToSettings = async () => {
   isProfileOpen.value = false
 
@@ -253,6 +259,15 @@ const isPrivacyPolicyOpen = ref(false)
                 @click="goToScheduleUpload"
               >
                 Загрузка расписания
+              </button>
+
+              <button
+                v-if="canManageSchedule"
+                class="dropdown-item"
+                type="button"
+                @click="goToHolidays"
+              >
+                Праздники
               </button>
 
               <button

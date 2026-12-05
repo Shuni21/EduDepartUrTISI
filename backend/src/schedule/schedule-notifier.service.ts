@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 
 import { ScheduleGateway } from './schedule.gateway'
-import type { ScheduleChangedPayload, ScheduleTarget } from './schedule.gateway'
+import type { ScheduleChangedPayload, ScheduleHolidayPayload, ScheduleTarget } from './schedule.gateway'
 import { ScheduleItem } from './entities/schedule-item.entity'
 import { formatRoomLabel, resolveTeacherName } from './schedule-item.mapper'
 import { isSharedMultiGroupLessonItem } from './linked-lecture.utils'
@@ -83,5 +83,10 @@ export class ScheduleNotifierService {
     notifyPreholidayDaysUpdated(preholidayDays: string[]): void {
         this.scheduleGateway.broadcastPreholidayDaysUpdated(preholidayDays)
         this.scheduleGateway.broadcastGlobalScheduleChanged({ reason: 'preholiday-updated' })
+    }
+
+    notifyHolidaysUpdated(holidays: ScheduleHolidayPayload[]): void {
+        this.scheduleGateway.broadcastHolidaysUpdated(holidays)
+        this.scheduleGateway.broadcastGlobalScheduleChanged({ reason: 'holiday-updated' })
     }
 }

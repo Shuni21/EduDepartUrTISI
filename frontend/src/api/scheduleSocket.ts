@@ -9,6 +9,7 @@ export type ScheduleChangedPayload = {
         | 'item-disabled'
         | 'item-deleted'
         | 'preholiday-updated'
+        | 'holiday-updated'
         | 'schedule-uploaded'
         | 'schedule-upload-deleted'
 }
@@ -22,9 +23,21 @@ export type PreholidayDaysUpdatedPayload = {
     preholidayDays: string[]
 }
 
+export type ScheduleHolidayPayload = {
+    code: string
+    endCode: string | null
+    name: string
+    isSystem: boolean
+}
+
+export type HolidaysUpdatedPayload = {
+    holidays: ScheduleHolidayPayload[]
+}
+
 export type ScheduleSocketHandlers = {
     onScheduleChanged: (payload: ScheduleChangedPayload) => void
     onPreholidayDaysUpdated: (payload: PreholidayDaysUpdatedPayload) => void
+    onHolidaysUpdated?: (payload: HolidaysUpdatedPayload) => void
     onConnectError?: (error: Error) => void
 }
 
@@ -37,6 +50,10 @@ export function connectScheduleSocket(
 
     socket.on('schedule:changed', handlers.onScheduleChanged)
     socket.on('schedule:preholiday-days-updated', handlers.onPreholidayDaysUpdated)
+
+    if (handlers.onHolidaysUpdated) {
+        socket.on('schedule:holidays-updated', handlers.onHolidaysUpdated)
+    }
 
     if (handlers.onConnectError) {
         socket.on('connect_error', handlers.onConnectError)

@@ -20,8 +20,16 @@ export type ScheduleChangedPayload = {
         | 'item-disabled'
         | 'item-deleted'
         | 'preholiday-updated'
+        | 'holiday-updated'
         | 'schedule-uploaded'
         | 'schedule-upload-deleted'
+}
+
+export type ScheduleHolidayPayload = {
+    code: string
+    endCode: string | null
+    name: string
+    isSystem: boolean
 }
 
 export type ScheduleTargetType = 'group' | 'teacher' | 'room'
@@ -163,6 +171,12 @@ export class ScheduleGateway implements OnGatewayConnection, OnGatewayDisconnect
     broadcastPreholidayDaysUpdated(preholidayDays: string[]): void {
         this.server?.emit('schedule:preholiday-days-updated', {
             preholidayDays,
+        })
+    }
+
+    broadcastHolidaysUpdated(holidays: ScheduleHolidayPayload[]): void {
+        this.server?.emit('schedule:holidays-updated', {
+            holidays,
         })
     }
 

@@ -78,6 +78,10 @@ let ScheduleNotifierService = class ScheduleNotifierService {
         this.scheduleGateway.broadcastPreholidayDaysUpdated(preholidayDays);
         this.scheduleGateway.broadcastGlobalScheduleChanged({ reason: 'preholiday-updated' });
     }
+    notifyHolidaysUpdated(holidays) {
+        this.scheduleGateway.broadcastHolidaysUpdated(holidays);
+        this.scheduleGateway.broadcastGlobalScheduleChanged({ reason: 'holiday-updated' });
+    }
 };
 exports.ScheduleNotifierService = ScheduleNotifierService;
 exports.ScheduleNotifierService = ScheduleNotifierService = __decorate([
