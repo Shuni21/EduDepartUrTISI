@@ -31,6 +31,18 @@ const filteredSessions = computed(() => {
   )
 })
 
+const reconnectLiveUpdates = () => {
+  if (!authStore.isAuthenticated || authStore.currentUser?.role !== 'admin') {
+    return
+  }
+
+  const accessToken = localStorage.getItem('access_token')
+
+  if (accessToken) {
+    sessionsStore.connectLiveUpdates(accessToken)
+  }
+}
+
 onMounted(async () => {
   if (!authStore.isAuthenticated || authStore.currentUser?.role !== 'admin') {
     await router.replace(getErrorRoute('403'))
@@ -45,9 +57,11 @@ onMounted(async () => {
   }
 
   sessionsStore.connectLiveUpdates(accessToken)
+  window.addEventListener('auth:token-refreshed', reconnectLiveUpdates)
 })
 
 onUnmounted(() => {
+  window.removeEventListener('auth:token-refreshed', reconnectLiveUpdates)
   sessionsStore.disconnectLiveUpdates()
 })
 

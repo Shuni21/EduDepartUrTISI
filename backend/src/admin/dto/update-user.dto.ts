@@ -6,6 +6,7 @@ import {
     IsOptional,
     IsString,
     Max,
+    MaxLength,
     Min,
     MinLength,
 } from 'class-validator';
@@ -15,10 +16,12 @@ import { RoleCode } from '../../users/entities/role.entity';
 export class UpdateUserDto {
     @IsString()
     @IsNotEmpty()
+    @MaxLength(128, { message: 'Логин слишком длинный' })
     login!: string;
 
     @IsString()
     @MinLength(8, { message: 'Пароль должен быть не менее 8 символов' })
+    @MaxLength(72, { message: 'Пароль должен быть не длиннее 72 символов' })
     @IsOptional()
     password?: string;
 

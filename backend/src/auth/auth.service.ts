@@ -128,6 +128,15 @@ export class AuthService {
     ) {
         const user = await this.usersService.findById(userId);
 
+        // bcrypt учитывает только первые 72 байта. Кириллица занимает
+        // 2 байта на символ, поэтому проверяем именно длину в байтах,
+        // а не количество символов.
+        if (Buffer.byteLength(dto.newPassword, 'utf8') > 72) {
+            throw new BadRequestException(
+                'Новый пароль должен быть не длиннее 72 байт',
+            );
+        }
+
         const isCurrentValid = await bcrypt.compare(
             dto.currentPassword,
             user.passwordHash,

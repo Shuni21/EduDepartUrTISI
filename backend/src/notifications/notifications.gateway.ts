@@ -5,13 +5,18 @@ import {
     WebSocketGateway,
     WebSocketServer,
 } from '@nestjs/websockets';
-import { Injectable, Logger } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import { ConfigService } from '@nestjs/config';
-import { Server, Socket } from 'socket.io';
+import {
+    Injectable,
+    Logger,
+    OnModuleDestroy,
+    OnModuleInit,
+} from '@nestjs/common';
+import { Namespace, Socket } from 'socket.io';
 
 import { isAllowedCorsOrigin } from '../config/network';
 import { Notification } from './notification.entity';
+import { WebSocketAuthService } from '../sessions/websocket-auth.service';
+import { WebSocketSessionRegistry } from '../sessions/websocket-session.registry';
 
 @Injectable()
 @WebSocketGateway({
@@ -28,26 +33,47 @@ import { Notification } from './notification.entity';
         credentials: true,
     },
 })
-export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class NotificationsGateway
+    implements
+        OnGatewayConnection,
+        OnGatewayDisconnect,
+        OnModuleInit,
+        OnModuleDestroy
+{
     private readonly logger = new Logger(NotificationsGateway.name);
+    private unsubscribeFromRevocations?: () => void;
 
     @WebSocketServer()
-    server!: Server;
+    server!: Namespace;
 
     constructor(
-        private readonly jwtService: JwtService,
-        private readonly configService: ConfigService,
+        private readonly webSocketAuth: WebSocketAuthService,
+        private readonly sessionRegistry: WebSocketSessionRegistry,
     ) {}
 
-    async handleConnection(@ConnectedSocket() client: Socket): Promise<void> {
-        const userId = await this.getUserId(client);
+    onModuleInit(): void {
+        this.unsubscribeFromRevocations =
+            this.sessionRegistry.onSessionRevoked((sessionId) => {
+                this.disconnectSessionSockets(sessionId);
+            });
+    }
 
-        if (!userId) {
-            client.disconnect();
+    onModuleDestroy(): void {
+        this.unsubscribeFromRevocations?.();
+    }
+
+    async handleConnection(@ConnectedSocket() client: Socket): Promise<void> {
+        const authenticated = await this.webSocketAuth.authenticate(client);
+
+        if (!authenticated) {
+            client.disconnect(true);
             return;
         }
 
-        await client.join(this.getUserRoom(userId));
+        client.data.sessionId = authenticated.sessionId;
+        client.data.userId = authenticated.userId;
+
+        await client.join(this.getUserRoom(authenticated.userId));
         this.logger.debug(`Notifications websocket connected ${client.id}`);
     }
 
@@ -63,25 +89,13 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
         return `user:${userId}`;
     }
 
-    private async getUserId(client: Socket): Promise<number | null> {
-        try {
-            const authToken = client.handshake.auth?.token;
-            const headerToken = client.handshake.headers.authorization
-                ?.replace(/^Bearer\s+/i, '');
-
-            const token = typeof authToken === 'string' ? authToken : headerToken;
-
-            if (!token) {
-                return null;
+    private disconnectSessionSockets(sessionId: number): void {
+        // this.server — это Namespace '/notifications/live', поэтому
+        // подключения хранятся в Namespace.sockets (Map).
+        this.server?.sockets.forEach((socket) => {
+            if (socket.data?.sessionId === sessionId) {
+                socket.disconnect(true);
             }
-
-            const payload = await this.jwtService.verifyAsync<{ sub: number }>(token, {
-                secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
-            });
-
-            return payload.sub;
-        } catch {
-            return null;
-        }
+        });
     }
 }

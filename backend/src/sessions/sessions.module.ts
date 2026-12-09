@@ -9,6 +9,8 @@ import { RefreshToken } from '../auth/entities/refresh-token.entity';
 import { SessionsGateway } from './sessions.gateway';
 import { SessionsService } from './sessions.service';
 import { SessionsNotifierService } from './sessions-notifier.service';
+import { WebSocketAuthService } from './websocket-auth.service';
+import { WebSocketSessionRegistry } from './websocket-session.registry';
 
 @Module({
     imports: [
@@ -26,7 +28,14 @@ import { SessionsNotifierService } from './sessions-notifier.service';
         SessionsGateway,
         SessionsService,
         SessionsNotifierService,
+        WebSocketAuthService,
+        WebSocketSessionRegistry,
     ],
-    exports: [SessionsService, SessionsNotifierService],
+    exports: [
+        SessionsService,
+        SessionsNotifierService,
+        WebSocketAuthService,
+        WebSocketSessionRegistry,
+    ],
 })
 export class SessionsModule {}

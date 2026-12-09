@@ -11,7 +11,9 @@ import {
 import { formatRomanRoomLabel } from './parser/roman-room.utils';
 import { DAY_LABELS } from '../common/constants/schedule.constants';
 
-export function formatTeacherName(user: User): string {
+export function formatTeacherName(
+    user: Pick<User, 'surname' | 'name' | 'patronymic'>,
+): string {
     const nameInitial = user.name?.charAt(0) ?? '';
     const patronymicInitial = user.patronymic?.charAt(0) ?? '';
 

@@ -51,8 +51,6 @@ import {
   formatRoomForApi,
   formatSchedulePeriodSuffix,
   getConsultationAcademicYearStart,
-  getLessonGridClass,
-  getLessonTypeLabel,
   getWeekStartFromLabel,
   isLectureLessonType,
   isMultiGroupLessonType,
@@ -84,6 +82,19 @@ import {
   getOwnPersonalScheduleCache,
   saveOwnPersonalScheduleCache,
 } from '@/utils/personalScheduleCache'
+import {
+  DAY_TO_OFFSET,
+  formatDateInput,
+  formatIsoDateForDisplay,
+  getLessonClass as getLessonClassBase,
+  getLessonMeta as getLessonMetaBase,
+  getTypeName as getTypeNameBase,
+  getSlotStartTimes,
+  isMonthDayInHoliday,
+  mapCellLessons as mapCellLessonsBase,
+  normalizePreholidayDayKeys,
+  type CellLesson,
+} from './scheduleViewUtils'
 
 const route = useRoute()
 const router = useRouter()
@@ -154,33 +165,8 @@ const connectScheduleLiveUpdates = () => {
   }
 }
 
-const DAY_TO_OFFSET: Record<string, number> = {
-  ПН: 0,
-  ВТ: 1,
-  СР: 2,
-  ЧТ: 3,
-  ПТ: 4,
-  СБ: 5,
-}
-
 // Праздники загружаются из БД (исходные и добавленные администратором)
 const holidays = ref<ScheduleHoliday[]>([])
-
-const isMonthDayInHoliday = (monthDay: string, holiday: ScheduleHoliday): boolean => {
-  const start = holiday.code
-  const end = holiday.endCode
-
-  if (!end || end === start) {
-    return monthDay === start
-  }
-
-  if (start <= end) {
-    return monthDay >= start && monthDay <= end
-  }
-
-  // Диапазон переходит через новый год (например, 30.12 – 05.01).
-  return monthDay >= start || monthDay <= end
-}
 
 const getHolidayNameForMonthDay = (monthDay: string): string | null => {
   const holiday = holidays.value.find((entry) => isMonthDayInHoliday(monthDay, entry))
@@ -235,10 +221,6 @@ function updateScheduleSubscription() {
 }
 
 watch(scheduleSubscription, updateScheduleSubscription)
-
-type CellLesson = DisplayScheduleItem & {
-  groups: string[]
-}
 
 const selectedLesson = ref<CellLesson | null>(null)
 const isRomanRoomHintOpen = ref(false)
@@ -816,29 +798,6 @@ const getPreholidayDayKey = (day: string, weekKey = currentWeekKey.value): strin
   }
 
   return formatFullDate(date)
-}
-
-const normalizePreholidayDayKeys = (values: string[]): string[] => {
-  const normalizedKeys = values
-    .filter((value): value is string => typeof value === 'string')
-    .map((value) => {
-      const legacyParts = value.split('|')
-      const legacyDate = legacyParts[3]
-
-      if (legacyDate && /^\d{2}\.\d{2}\.\d{4}$/.test(legacyDate)) {
-        return legacyDate
-      }
-
-      const isoMatch = value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-      if (isoMatch) {
-        return `${isoMatch[3]}.${isoMatch[2]}.${isoMatch[1]}`
-      }
-
-      return value
-    })
-    .filter((value) => /^\d{2}\.\d{2}\.\d{4}$/.test(value))
-
-  return Array.from(new Set(normalizedKeys))
 }
 
 const loadPreholidayDays = async () => {
@@ -2616,66 +2575,8 @@ const getSaturdaySlot = (rowIndex: number) =>
     ? preholidayTimeSlots[rowIndex] ?? null
     : saturdayTimeSlots[rowIndex] ?? null
 
-const getSlotStartTimes = (slot: TimeSlot): string[] =>
-  slot.matchingStartTimes ?? [slot.startTime]
-
-const sortCellLessons = (lessons: CellLesson[]): CellLesson[] =>
-  [...lessons].sort((left, right) => {
-    const leftSubgroup = left.subgroup ?? 99
-    const rightSubgroup = right.subgroup ?? 99
-
-    if (leftSubgroup !== rightSubgroup) {
-      return leftSubgroup - rightSubgroup
-    }
-
-    return left.subject.localeCompare(right.subject, 'ru', { sensitivity: 'base' })
-  })
-
-const mapCellLessons = (lessons: DisplayScheduleItem[]): CellLesson[] => {
-  if (scheduleType.value === 'consults') {
-    return sortCellLessons(lessons.map((lesson) => ({
-      ...lesson,
-      groups: lesson.teacher ? [lesson.teacher] : [],
-    })))
-  }
-
-  const groupedLessons = new Map<string, CellLesson>()
-
-  lessons.forEach((lesson) => {
-    const key = [
-      lesson.day,
-      lesson.startTime,
-      lesson.endTime,
-      lesson.subject,
-      lesson.teacher,
-      lesson.type,
-      lesson.room,
-      lesson.subgroup ?? '',
-    ].join('|')
-
-    const existingLesson = groupedLessons.get(key)
-
-    if (existingLesson) {
-      const mergedGroups = [...new Set([
-        ...existingLesson.groups,
-        ...resolveLessonGroups(lesson),
-      ])]
-
-      existingLesson.groups = mergedGroups
-      existingLesson.group = mergedGroups.join(', ')
-      existingLesson.linkedGroups = mergedGroups
-
-      return
-    }
-
-    groupedLessons.set(key, {
-      ...lesson,
-      groups: resolveLessonGroups(lesson),
-    })
-  })
-
-  return sortCellLessons(Array.from(groupedLessons.values()))
-}
+const mapCellLessons = (lessons: DisplayScheduleItem[]): CellLesson[] =>
+  mapCellLessonsBase(lessons, scheduleType.value)
 
 const getLessons = (day: string, time: string) => {
   const weekData = weeklySchedules.value[currentWeekKey.value]
@@ -2704,36 +2605,14 @@ const getLessonsForSlot = (day: string, slot: TimeSlot) => {
   return mapCellLessons(lessons)
 }
 
-const getLessonClass = (type: string) => {
-  if (isConsultationSchedule.value) {
-    return getLessonGridClass(type) || (
-      type.toLowerCase().includes('онлайн') ? 'consult-online' : 'consultation'
-    )
-  }
-
-  return getLessonGridClass(type)
-}
+const getLessonClass = (type: string) =>
+  getLessonClassBase(type, isConsultationSchedule.value)
 
 const getTypeName = (type: string) =>
-  getLessonTypeLabel(type, isConsultationSchedule.value)
+  getTypeNameBase(type, isConsultationSchedule.value)
 
-const getLessonMeta = (lesson: CellLesson) => {
-  const subgroupLabel = lesson.subgroup ? `п/гр ${lesson.subgroup} • ` : ''
-
-  if (scheduleType.value === 'consults') {
-    return `${lesson.teacher} • ${lesson.room}`
-  }
-
-  if (scheduleType.value === 'students') {
-    return `${subgroupLabel}${lesson.teacher} • ${lesson.room}`
-  }
-
-  if (scheduleType.value === 'auditories') {
-    return `${subgroupLabel}${lesson.groups.join(', ')} • ${lesson.teacher}`
-  }
-
-  return `${subgroupLabel}${lesson.groups.join(', ')} • ${lesson.room}`
-}
+const getLessonMeta = (lesson: CellLesson) =>
+  getLessonMetaBase(lesson, scheduleType.value)
 
 const currentWeekLessons = computed(() => weeklySchedules.value[currentWeekKey.value] ?? [])
 
@@ -2807,18 +2686,6 @@ const bulkMaxDate = ref('')
 const bulkWeekOptions = computed(() =>
     weekKeys.value.filter((key) => !isPastWeek(key)),
 )
-
-const formatDateInput = (date: Date): string => {
-  const day = String(date.getDate()).padStart(2, '0')
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-
-  return `${date.getFullYear()}-${month}-${day}`
-}
-
-const formatIsoDateForDisplay = (value: string): string => {
-  const [year, month, day] = value.split('-')
-  return `${day}.${month}.${year}`
-}
 
 function openBulkDisableModal() {
   if (

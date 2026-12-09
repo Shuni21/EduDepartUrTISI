@@ -442,8 +442,8 @@ export class NotificationsService {
             .leftJoin('studentProfile.subgroup', 'subgroup')
             .where('user.isActive = :isActive', { isActive: true })
             .andWhere('role.code = :roleCode', { roleCode: RoleCode.STUDENT })
-            .andWhere('UPPER(TRIM(group.name)) = UPPER(:groupName)', {
-                groupName: groupName.trim(),
+            .andWhere('UPPER(TRIM(group.name)) = :groupName', {
+                groupName: groupName.trim().toUpperCase(),
             });
 
         if (subgroupNumber) {

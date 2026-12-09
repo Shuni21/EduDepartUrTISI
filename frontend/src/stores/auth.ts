@@ -5,6 +5,8 @@ import api from '@/api/client'
 import { changePassword as changePasswordApi } from '@/api/auth'
 import { refreshAccessToken } from '@/api/authRefresh'
 import { unregisterPushSubscription } from '@/api/pushNotifications'
+import { useNotificationsStore } from '@/stores/notifications'
+import { useAdminSessionsStore } from '@/stores/adminSessions'
 
 const AUTH_STORAGE_KEY = 'edu-depart-auth-user'
 
@@ -110,6 +112,14 @@ export const useAuthStore = defineStore('auth', () => {
         response.accessToken,
         response.refreshToken,
       )
+
+      // Старая сессия отозвана, поэтому live-сокеты нужно переподключить
+      // с новым access-токеном.
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('auth:token-refreshed', {
+          detail: { accessToken: response.accessToken },
+        }))
+      }
 
       return { success: true, loggedOutAllDevices: false }
     } catch (error: unknown) {
@@ -225,12 +235,19 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout() {
+    const notificationsStore = useNotificationsStore()
+    const adminSessionsStore = useAdminSessionsStore()
+
     try {
       await unregisterPushSubscription()
-      await api.get('/auth/logout')
+      await api.post('/auth/logout')
     } catch {
       // Даже если сервер недоступен, очищаем локальную сессию.
     } finally {
+      // Закрываем live-соединения до очистки токена, чтобы сервер
+      // не держал сокет отозванной сессии.
+      notificationsStore.disconnectLiveUpdates()
+      adminSessionsStore.disconnectLiveUpdates()
       clearSession()
     }
   }

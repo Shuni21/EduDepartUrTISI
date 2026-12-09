@@ -2,12 +2,14 @@ import { Injectable } from '@nestjs/common';
 
 import { SessionsGateway } from './sessions.gateway';
 import { SessionsService } from './sessions.service';
+import { WebSocketSessionRegistry } from './websocket-session.registry';
 
 @Injectable()
 export class SessionsNotifierService {
     constructor(
         private readonly sessionsService: SessionsService,
         private readonly sessionsGateway: SessionsGateway,
+        private readonly sessionRegistry: WebSocketSessionRegistry,
     ) {}
 
     async notifySessionsSync(): Promise<void> {
@@ -27,6 +29,7 @@ export class SessionsNotifierService {
     }
 
     notifySessionRemoved(sessionId: number): void {
+        this.sessionRegistry.notifySessionRevoked(sessionId);
         this.sessionsGateway.broadcastSessionRemoved({ id: sessionId });
     }
 

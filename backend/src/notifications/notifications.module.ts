@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { AuthModule } from '../auth/auth.module';
+import { SessionsModule } from '../sessions/sessions.module';
 import { User } from '../users/entities/user.entity';
 import { ConsultationNotificationPreference } from './consultation-notification-preference.entity';
 import { ConsultationNotificationPreferencesService } from './consultation-notification-preferences.service';
@@ -19,7 +19,7 @@ import { PushSubscriptionsService } from './push-subscriptions.service';
 @Module({
     imports: [
         AuthModule,
-        JwtModule,
+        SessionsModule,
         TypeOrmModule.forFeature([
             Notification,
             User,

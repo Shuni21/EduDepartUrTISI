@@ -1,4 +1,12 @@
-import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import {
+    Column,
+    Entity,
+    Index,
+    JoinColumn,
+    ManyToOne,
+    OneToMany,
+    PrimaryGeneratedColumn,
+} from 'typeorm';
 import { Group } from '../../academic/entities/group.entity';
 import { User } from '../../users/entities/user.entity';
 import { ScheduleItem } from './schedule-item.entity';
@@ -8,6 +16,10 @@ import { ScheduleUpload } from './schedule-upload.entity';
 export { ScheduleType } from './schedule-type.enum';
 
 @Entity('schedules')
+@Index('IDX_schedules_group_active_period', ['groupId', 'isActive', 'validFrom', 'validTo'])
+@Index('IDX_schedules_active_type', ['isActive', 'scheduleType'])
+@Index('IDX_schedules_upload', ['uploadId'])
+@Index('IDX_schedules_teacher', ['teacherId'])
 export class Schedule {
     @PrimaryGeneratedColumn()
     id!: number;

@@ -6,19 +6,22 @@ import {
     WebSocketServer,
 } from '@nestjs/websockets';
 
-import { Injectable, Logger } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import { ConfigService } from '@nestjs/config';
-import { Server, Socket } from 'socket.io';
+import {
+    Injectable,
+    Logger,
+    OnModuleDestroy,
+    OnModuleInit,
+} from '@nestjs/common';
+import { Namespace, Socket } from 'socket.io';
 
-import { UsersService } from '../users/users.service';
-import { RoleCode } from '../users/entities/role.entity';
 import { isAllowedCorsOrigin } from '../config/network';
 import { SessionsService } from './sessions.service';
 import {
     AdminSessionResponse,
     SessionRemovedPayload,
 } from './sessions.types';
+import { WebSocketAuthService } from './websocket-auth.service';
+import { WebSocketSessionRegistry } from './websocket-session.registry';
 
 @Injectable()
 @WebSocketGateway({
@@ -36,28 +39,48 @@ import {
     },
 })
 export class SessionsGateway
-    implements OnGatewayConnection, OnGatewayDisconnect
+    implements
+        OnGatewayConnection,
+        OnGatewayDisconnect,
+        OnModuleInit,
+        OnModuleDestroy
 {
     private readonly logger = new Logger(SessionsGateway.name);
+    private unsubscribeFromRevocations?: () => void;
 
     @WebSocketServer()
-    server!: Server;
+    server!: Namespace;
 
     constructor(
-        private readonly jwtService: JwtService,
-        private readonly configService: ConfigService,
-        private readonly usersService: UsersService,
         private readonly sessionsService: SessionsService,
+        private readonly webSocketAuth: WebSocketAuthService,
+        private readonly sessionRegistry: WebSocketSessionRegistry,
     ) {}
 
-    async handleConnection(@ConnectedSocket() client: Socket): Promise<void> {
-        const isAdmin = await this.authenticateAdmin(client);
+    onModuleInit(): void {
+        this.unsubscribeFromRevocations =
+            this.sessionRegistry.onSessionRevoked((sessionId) => {
+                this.disconnectSessionSockets(sessionId);
+            });
+    }
 
-        if (!isAdmin) {
+    onModuleDestroy(): void {
+        this.unsubscribeFromRevocations?.();
+    }
+
+    async handleConnection(@ConnectedSocket() client: Socket): Promise<void> {
+        const authenticated = await this.webSocketAuth.authenticate(client, {
+            requireAdmin: true,
+        });
+
+        if (!authenticated) {
             this.logger.warn(`Rejected websocket connection ${client.id}`);
-            client.disconnect();
+            client.disconnect(true);
             return;
         }
+
+        client.data.sessionId = authenticated.sessionId;
+        client.data.userId = authenticated.userId;
 
         const sessions = await this.sessionsService.listActiveSessions();
         client.emit('sessions:sync', sessions);
@@ -79,35 +102,14 @@ export class SessionsGateway
         this.server?.emit('session:removed', payload);
     }
 
-    private async authenticateAdmin(client: Socket): Promise<boolean> {
-        try {
-            const authToken = client.handshake.auth?.token;
-            const headerToken = client.handshake.headers.authorization
-                ?.replace(/^Bearer\s+/i, '');
-
-            const token = typeof authToken === 'string'
-                ? authToken
-                : headerToken;
-
-            if (!token) {
-                return false;
+    private disconnectSessionSockets(sessionId: number): void {
+        // this.server — это Namespace '/admin/sessions', поэтому список
+        // подключений лежит в Namespace.sockets (Map), а не в
+        // Namespace.sockets.sockets.
+        this.server?.sockets.forEach((socket) => {
+            if (socket.data?.sessionId === sessionId) {
+                socket.disconnect(true);
             }
-
-            const payload = await this.jwtService.verifyAsync<{
-                sub: number;
-                sid?: number;
-            }>(token, {
-                secret: this.configService.getOrThrow<string>(
-                    'JWT_ACCESS_SECRET',
-                ),
-            });
-
-            const user =
-                await this.usersService.findByIdWithDetails(payload.sub);
-
-            return user.role.code === RoleCode.ADMIN && user.isActive;
-        } catch {
-            return false;
-        }
+        });
     }
 }

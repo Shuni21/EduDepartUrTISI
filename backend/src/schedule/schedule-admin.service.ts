@@ -174,7 +174,9 @@ export class ScheduleAdminService {
 
         const existing = await this.groupsRepository
             .createQueryBuilder('group')
-            .where('UPPER(TRIM(group.name)) = UPPER(:name)', { name: trimmed })
+            .where('UPPER(TRIM(group.name)) = :name', {
+                name: trimmed.toUpperCase(),
+            })
             .getOne();
 
         if (existing) {
@@ -243,12 +245,12 @@ export class ScheduleAdminService {
         weekStart: string,
     ): Promise<Schedule> {
         const weekStartIso = this.toDate(weekStart);
-        const normalizedGroupName = groupName.trim();
+        const normalizedGroupName = groupName.trim().toUpperCase();
 
         const scheduleInPeriod = await this.schedulesRepository
             .createQueryBuilder('schedule')
             .innerJoin('schedule.group', 'group')
-            .where('UPPER(TRIM(group.name)) = UPPER(:groupName)', {
+            .where('UPPER(TRIM(group.name)) = :groupName', {
                 groupName: normalizedGroupName,
             })
             .andWhere('schedule.isActive = true')
@@ -265,7 +267,7 @@ export class ScheduleAdminService {
             .createQueryBuilder('schedule')
             .innerJoin('schedule.group', 'group')
             .innerJoin('schedule.items', 'item')
-            .where('UPPER(TRIM(group.name)) = UPPER(:groupName)', {
+            .where('UPPER(TRIM(group.name)) = :groupName', {
                 groupName: normalizedGroupName,
             })
             .andWhere('schedule.isActive = true')
@@ -281,7 +283,7 @@ export class ScheduleAdminService {
         const activeSchedule = await this.schedulesRepository
             .createQueryBuilder('schedule')
             .innerJoin('schedule.group', 'group')
-            .where('UPPER(TRIM(group.name)) = UPPER(:groupName)', {
+            .where('UPPER(TRIM(group.name)) = :groupName', {
                 groupName: normalizedGroupName,
             })
             .andWhere('schedule.isActive = true')
@@ -374,7 +376,14 @@ export class ScheduleAdminService {
         }
     }
 
-    private async loadActiveLessonSlots(excludeItemIds: number[] = []) {
+    private async loadActiveLessonSlots(
+        excludeItemIds: number[] = [],
+        scope: {
+            weekStart?: string;
+            dayOfWeek?: number;
+            startTime?: string;
+        } = {},
+    ) {
         const query = this.itemsRepository
             .createQueryBuilder('item')
             .innerJoinAndSelect('item.schedule', 'schedule')
@@ -390,6 +399,27 @@ export class ScheduleAdminService {
             query.andWhere('item.id NOT IN (:...excludeItemIds)', { excludeItemIds });
         }
 
+        // Конфликт возможен только в тот же день/время/неделю, поэтому
+        // не нужно тянуть весь семестр. Для рекомендаций достаточно одной
+        // целевой недели.
+        if (scope.weekStart) {
+            query.andWhere('item.weekStart = :scopeWeekStart', {
+                scopeWeekStart: scope.weekStart,
+            });
+        }
+
+        if (scope.dayOfWeek !== undefined) {
+            query.andWhere('item.dayOfWeek = :scopeDayOfWeek', {
+                scopeDayOfWeek: scope.dayOfWeek,
+            });
+        }
+
+        if (scope.startTime) {
+            query.andWhere('item.startTime = :scopeStartTime', {
+                scopeStartTime: scope.startTime,
+            });
+        }
+
         const items = await query.getMany();
 
         return items.map((entry) => mapItemToLessonSlot(entry));
@@ -399,7 +429,11 @@ export class ScheduleAdminService {
         candidate: ScheduleItem,
         excludeItemIds: number[] = [],
     ): Promise<void> {
-        const existingLessons = await this.loadActiveLessonSlots(excludeItemIds);
+        const existingLessons = await this.loadActiveLessonSlots(excludeItemIds, {
+            weekStart: this.toDate(String(candidate.weekStart)),
+            dayOfWeek: candidate.dayOfWeek,
+            startTime: normalizeTime(String(candidate.startTime)),
+        });
         const candidateSlot = mapItemToLessonSlot(candidate);
         const conflicts = this.getCandidateConflicts(candidateSlot, existingLessons);
 
@@ -596,7 +630,15 @@ export class ScheduleAdminService {
         const item = await this.loadItemWithRelations(id);
         const linkedItems = await this.findLinkedLectureItems(item);
         const linkedItemIds = linkedItems.map((entry) => entry.id);
-        const existingLessons = await this.loadActiveLessonSlots(linkedItemIds);
+        const sourceItem = linkedItems.find((entry) => entry.id === id) ?? item;
+        const sourceFields = this.buildUpdateSlotFields(sourceItem, dto);
+        const targetWeekStart = normalizeWeekStart(sourceFields.weekStart);
+
+        // Конфликты и рекомендации считаются в пределах целевой недели,
+        // поэтому остальные недели семестра из БД не читаем.
+        const existingLessons = await this.loadActiveLessonSlots(linkedItemIds, {
+            weekStart: this.toDate(targetWeekStart),
+        });
 
         const conflictMessages: string[] = [];
 
@@ -617,13 +659,10 @@ export class ScheduleAdminService {
             };
         }
 
-        const sourceItem = linkedItems.find((entry) => entry.id === id) ?? item;
-        const sourceFields = this.buildUpdateSlotFields(sourceItem, dto);
         // Keep the real slot as the scoring baseline. The proposed fields are
         // used for candidate conflicts, but must not replace the original day
         // and time when ranking alternatives.
         const sourceSlot = mapItemToLessonSlot(sourceItem);
-        const targetWeekStart = normalizeWeekStart(sourceFields.weekStart);
 
         if (this.isWeekInPast(targetWeekStart)) {
             return {
@@ -983,7 +1022,9 @@ export class ScheduleAdminService {
             return [];
         }
 
-        const existingLessons = await this.loadActiveLessonSlots(linkedItemIds);
+        const existingLessons = await this.loadActiveLessonSlots(linkedItemIds, {
+            weekStart: this.toDate(targetWeekStart),
+        });
         const preholidayDayKeys = await this.loadPreholidayDayKeys(targetWeekStart);
         const holidays = await this.loadHolidayDefinitions();
 
@@ -1236,8 +1277,8 @@ export class ScheduleAdminService {
             );
 
         if (groupName) {
-            qb.andWhere('UPPER(TRIM(group.name)) = UPPER(:groupName)', {
-                groupName,
+            qb.andWhere('UPPER(TRIM(group.name)) = :groupName', {
+                groupName: groupName.toUpperCase(),
             });
         } else if (dto.teacherId) {
             qb.andWhere('item.teacherId = :teacherId', {

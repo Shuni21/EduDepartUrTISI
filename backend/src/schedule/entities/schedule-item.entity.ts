@@ -1,4 +1,11 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+    Column,
+    Entity,
+    Index,
+    JoinColumn,
+    ManyToOne,
+    PrimaryGeneratedColumn,
+} from 'typeorm';
 import { Schedule } from './schedule.entity';
 import { Subject } from '../../academic/entities/subject.entity';
 import { Subgroup } from '../../academic/entities/subgroup.entity';
@@ -12,6 +19,29 @@ export enum WeekType {
 }
 
 @Entity('schedule_items')
+@Index('IDX_schedule_items_schedule', ['scheduleId'])
+@Index('IDX_schedule_items_teacher_week_active', ['teacherId', 'weekStart', 'dayOfWeek'], {
+    where: '"isDisabled" = false',
+})
+@Index('IDX_schedule_items_room_week_active', ['roomId', 'weekStart', 'dayOfWeek'], {
+    where: '"isDisabled" = false',
+})
+@Index('IDX_schedule_items_week_active', ['weekStart', 'dayOfWeek', 'startTime'], {
+    where: '"isDisabled" = false',
+})
+@Index('IDX_schedule_items_slot_active', [
+    'weekStart',
+    'dayOfWeek',
+    'startTime',
+    'endTime',
+    'subjectId',
+    'lessonTypeId',
+], {
+    where: '"isDisabled" = false',
+})
+@Index('IDX_schedule_items_subject', ['subjectId'])
+@Index('IDX_schedule_items_lesson_type', ['lessonTypeId'])
+@Index('IDX_schedule_items_subgroup', ['subgroupId'])
 export class ScheduleItem {
     @PrimaryGeneratedColumn()
     id!: number;

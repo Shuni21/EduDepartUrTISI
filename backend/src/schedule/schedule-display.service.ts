@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { ScheduleItem } from './entities/schedule-item.entity';
 import { Schedule, ScheduleType } from './entities/schedule.entity';
+import { Room } from './entities/room.entity';
 import { RoleCode } from '../users/entities/role.entity';
 import { User } from '../users/entities/user.entity';
 import {
@@ -96,6 +97,8 @@ export class ScheduleDisplayService {
         private readonly schedulesRepository: Repository<Schedule>,
         @InjectRepository(User)
         private readonly usersRepository: Repository<User>,
+        @InjectRepository(Room)
+        private readonly roomsRepository: Repository<Room>,
         private readonly linkedLessonService: LinkedLessonService,
     ) {}
 
@@ -180,6 +183,44 @@ export class ScheduleDisplayService {
             .orderBy('item.weekStart', 'ASC')
             .addOrderBy('item.dayOfWeek', 'ASC')
             .addOrderBy('item.startTime', 'ASC');
+    }
+
+    private collectRoomLabelKeys(room: Room): string[] {
+        const label = formatRoomLabel(room);
+
+        if (!label) {
+            return [];
+        }
+
+        return splitPhysicalRoomLabels(label)
+            .map((entry) => normalizeRoomListKey(entry))
+            .filter(Boolean);
+    }
+
+    /**
+     * Возвращает только те аудитории, которые реально встречаются в активном
+     * расписании. DISTINCT по roomId делает это в БД, а не вытягиванием всех пар.
+     */
+    private async loadUsedRooms(): Promise<Room[]> {
+        const rows = await this.itemsRepository
+            .createQueryBuilder('item')
+            .innerJoin('item.schedule', 'schedule')
+            .select('item.roomId', 'roomId')
+            .where('item.isDisabled = false')
+            .andWhere('schedule.isActive = true')
+            .andWhere('item.roomId IS NOT NULL')
+            .distinct(true)
+            .getRawMany<{ roomId: number }>();
+
+        const roomIds = rows
+            .map((row) => Number(row.roomId))
+            .filter((id) => Number.isFinite(id));
+
+        if (roomIds.length === 0) {
+            return [];
+        }
+
+        return this.roomsRepository.findBy({ id: In(roomIds) });
     }
 
     getBuildingFromRoom(room: string): string | null {
@@ -309,27 +350,47 @@ export class ScheduleDisplayService {
         teachers: Set<string>,
         departmentId?: number,
     ): Promise<void> {
-        const qb = this.baseItemsQuery()
+        const qb = this.itemsRepository
+            .createQueryBuilder('item')
+            .innerJoin('item.schedule', 'schedule')
             .leftJoin('item.teacher', 'teacherUser')
-            .leftJoin('teacherUser.teacherProfile', 'teacherProfile');
+            .leftJoin('teacherUser.teacherProfile', 'teacherProfile')
+            .select('teacherUser.id', 'teacherId')
+            .addSelect('teacherUser.surname', 'surname')
+            .addSelect('teacherUser.name', 'name')
+            .addSelect('teacherUser.patronymic', 'patronymic')
+            .addSelect('item.legacyTeacherName', 'legacyTeacherName')
+            .where('item.isDisabled = false')
+            .andWhere('schedule.isActive = true')
+            .distinct(true);
 
         if (departmentId) {
-            qb.andWhere(
-                'teacherUser.id IS NOT NULL AND teacherProfile.departmentId = :departmentId',
-                { departmentId },
-            );
+            qb.andWhere('teacherUser.id IS NOT NULL')
+                .andWhere('teacherProfile.departmentId = :departmentId', { departmentId });
         }
 
-        const items = await qb.getMany();
+        const rows = await qb.getRawMany<{
+            teacherId: number | null;
+            surname: string | null;
+            name: string | null;
+            patronymic: string | null;
+            legacyTeacherName: string | null;
+        }>();
 
-        for (const item of items) {
-            if (item.teacher) {
-                teachers.add(formatTeacherName(item.teacher));
+        for (const row of rows) {
+            if (row.teacherId) {
+                teachers.add(
+                    formatTeacherName({
+                        surname: row.surname ?? '',
+                        name: row.name ?? '',
+                        patronymic: row.patronymic ?? '',
+                    }),
+                );
                 continue;
             }
 
             if (!departmentId) {
-                const legacyName = item.legacyTeacherName?.trim();
+                const legacyName = row.legacyTeacherName?.trim();
 
                 if (legacyName) {
                     teachers.add(legacyName);
@@ -338,28 +399,69 @@ export class ScheduleDisplayService {
         }
     }
 
+    /**
+     * Ищет id преподавателей по нормализованному «Фамилия И.О.». Делается
+     * отдельным запросом к users, чтобы затем фильтровать schedule_items
+     * по teacherId и задействовать IDX_schedule_items_teacher_week_active.
+     */
+    private async resolveTeacherIdsByName(
+        normalizedTeacherName: string,
+    ): Promise<number[]> {
+        const rows = await this.usersRepository
+            .createQueryBuilder('user')
+            .select('user.id', 'id')
+            .where(
+                `UPPER(TRIM(CONCAT(
+                    user.surname, ' ',
+                    LEFT(user.name, 1), '.',
+                    LEFT(user.patronymic, 1), '.'
+                ))) = :teacherName`,
+                { teacherName: normalizedTeacherName },
+            )
+            .getRawMany<{ id: number }>();
+
+        return rows
+            .map((row) => Number(row.id))
+            .filter((id) => Number.isFinite(id));
+    }
+
     async getTeacherSchedule(teacherName: string): Promise<TeacherScheduleResponse> {
         const normalizedTeacherName = this.normalizeText(teacherName);
+        const resolvedTeacherIds = await this.resolveTeacherIdsByName(
+            normalizedTeacherName,
+        );
+        // Пустой массив в IN (:...ids) даёт невалидный SQL, поэтому
+        // подставляем заведомо несуществующий id.
+        const teacherIds = resolvedTeacherIds.length > 0
+            ? resolvedTeacherIds
+            : [0];
 
-        const items = await this.baseItemsQuery().getMany();
-        const matchedItems = items.filter((item) => {
-            const resolvedName = item.teacher
-                ? formatTeacherName(item.teacher)
-                : item.legacyTeacherName?.trim() ?? '';
+        // Фильтрация перенесена в SQL: в Node приходят только пары нужного
+        // преподавателя, а не всё расписание института.
+        const items = await this.baseItemsQuery()
+            .andWhere(
+                `(
+                    item.teacherId IN (:...teacherIds)
+                    OR (
+                        item.teacherId IS NULL
+                        AND item.legacyTeacherName IS NOT NULL
+                        AND UPPER(TRIM(item.legacyTeacherName)) = :teacherName
+                    )
+                )`,
+                { teacherIds, teacherName: normalizedTeacherName },
+            )
+            .getMany();
 
-            return this.normalizeText(resolvedName) === normalizedTeacherName;
-        });
-
-        const resolvedTeacherName = matchedItems[0]
-            ? (matchedItems[0].teacher
-                ? formatTeacherName(matchedItems[0].teacher)
-                : matchedItems[0].legacyTeacherName?.trim() ?? teacherName.trim())
+        const resolvedTeacherName = items[0]
+            ? (items[0].teacher
+                ? formatTeacherName(items[0].teacher)
+                : items[0].legacyTeacherName?.trim() ?? teacherName.trim())
             : teacherName.trim();
 
         return {
             teacherName: resolvedTeacherName,
-            weeks: await this.buildWeeksFromItems(matchedItems),
-            ...resolveSchedulePeriodMeta(matchedItems),
+            weeks: await this.buildWeeksFromItems(items),
+            ...resolveSchedulePeriodMeta(items),
         };
     }
 
@@ -397,12 +499,12 @@ export class ScheduleDisplayService {
     }
 
     async listRooms(building?: string): Promise<string[]> {
-        const items = await this.baseItemsQuery().getMany();
+        const rooms = await this.loadUsedRooms();
         const physicalRooms = new Map<string, string>();
         const distanceRooms = new Map<string, string>();
 
-        for (const item of items) {
-            const label = formatRoomLabel(item.room);
+        for (const room of rooms) {
+            const label = formatRoomLabel(room);
             if (!label) {
                 continue;
             }
@@ -461,7 +563,27 @@ export class ScheduleDisplayService {
     async getRoomSchedule(roomName: string): Promise<RoomScheduleResponse> {
         const normalizedRoomName = normalizeRoomListKey(roomName);
 
-        const items = await this.baseItemsQuery().getMany();
+        // Сначала находим id аудиторий с таким нормализованным названием
+        // (таблица rooms небольшая), затем выбираем из БД только их пары.
+        // Точная проверка метки всё равно остаётся в JS, потому что одна
+        // аудитория может быть записана как «101 УК1» или «101, 102 УК1».
+        const rooms = await this.roomsRepository.find();
+        const roomIds = rooms
+            .filter((room) => this.collectRoomLabelKeys(room).includes(normalizedRoomName))
+            .map((room) => room.id);
+
+        if (roomIds.length === 0) {
+            return {
+                room: roomName.trim(),
+                weeks: {},
+                ...resolveSchedulePeriodMeta([]),
+            };
+        }
+
+        const items = await this.baseItemsQuery()
+            .andWhere('item.roomId IN (:...roomIds)', { roomIds })
+            .getMany();
+
         const matchedItems = items.filter((item) =>
             splitPhysicalRoomLabels(formatRoomLabel(item.room))
                 .some((label) => normalizeRoomListKey(label) === normalizedRoomName),
