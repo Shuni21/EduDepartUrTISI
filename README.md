@@ -125,3 +125,18 @@ EduDepartUrTISI/
 │
 ├── package.json                      # Корневые скрипты проекта
 └── README.md                         # Документация проекта
+
+## Запуск через Docker
+
+1. Создайте локальный файл конфигурации:
+   ```bash
+   copy .env.example .env
+   ```
+2. Для реального развертывания замените пароли и JWT-секреты в `.env`.
+3. Соберите и запустите PostgreSQL, backend и frontend:
+   ```bash
+   docker compose up -d --build
+   ```
+4. Откройте приложение: `http://localhost` (порт можно изменить через `HTTP_PORT`).
+
+Сервисы запускаются в общей Docker-сети: nginx проксирует API и WebSocket-запросы к NestJS. Загруженные файлы и данные PostgreSQL сохраняются в Docker volumes.

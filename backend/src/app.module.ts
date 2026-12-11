@@ -6,6 +6,8 @@ import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 
 import { buildDatabaseConnectionOptions } from './database/typeorm.config';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
 
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
@@ -65,7 +67,9 @@ import { CustomThrottlerGuard } from './common/guards/custom-throttler.guard';
         SessionsModule,
         NotificationsModule,
     ],
+    controllers: [AppController],
     providers: [
+        AppService,
         {
             provide: APP_GUARD,
             useClass: CustomThrottlerGuard,

@@ -5,7 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 
 import { Department } from '../academic/entities/department.entity';
-import { Role } from '../users/entities/role.entity';
+import { Role, RoleCode } from '../users/entities/role.entity';
 import { StaffProfile } from '../users/entities/staff-profile.entity';
 import { User } from '../users/entities/user.entity';
 import { SEED_USERS } from './seeds/users.seed';
@@ -60,19 +60,13 @@ export class UsersSeedService implements OnModuleInit {
             return;
         }
 
-        const role = await this.roleRepository.findOne({
-            where: { code: seedUser.role },
-        });
-
+        const role = await this.waitForRole(seedUser.role);
         if (!role) {
             this.logger.warn(`Role ${seedUser.role} is not ready; skipping ${login}`);
             return;
         }
 
-        const department = await this.departmentRepository.findOne({
-            where: { name: seedUser.departmentName },
-        });
-
+        const department = await this.waitForDepartment(seedUser.departmentName);
         if (!department) {
             this.logger.warn(
                 `Department "${seedUser.departmentName}" is not ready; skipping ${login}`,
@@ -100,5 +94,37 @@ export class UsersSeedService implements OnModuleInit {
         });
 
         this.logger.log(`Created seed user "${login}" (${seedUser.role})`);
+    }
+
+    private async waitForRole(roleCode: RoleCode): Promise<Role | null> {
+        for (let attempt = 0; attempt < 50; attempt++) {
+            const role = await this.roleRepository.findOne({
+                where: { code: roleCode },
+            });
+
+            if (role) {
+                return role;
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+
+        return null;
+    }
+
+    private async waitForDepartment(departmentName: string): Promise<Department | null> {
+        for (let attempt = 0; attempt < 50; attempt++) {
+            const department = await this.departmentRepository.findOne({
+                where: { name: departmentName },
+            });
+
+            if (department) {
+                return department;
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+
+        return null;
     }
 }
